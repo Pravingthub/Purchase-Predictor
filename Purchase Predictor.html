@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurora Purchase Predictor (AI) — Learn from history, predict with web research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   Aurora Outbound Prioritizer — Editorial / Boardroom aesthetic
+   Mirrors Account360 design language. Benelux-tuned.
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --bg:        #FAFAF7;
+  --surface:   #FFFFFF;
+  --surface-2: #F5F5F0;
+  --surface-3: #ECECE5;
+  --hairline:  #E8E5DD;
+  --rule:      #D8D4C8;
+  --rule-bold: #B8B2A0;
+  --ink:        #0A0E1A;
+  --ink-2:      #1F2738;
+  --ink-3:      #4A5266;
+  --ink-4:      #6B7280;
+  --ink-mute:   #9CA3AF;
+  --navy:       #0A2540;
+  --navy-2:     #0F2D52;
+  --navy-3:     #1A3D6B;
+  --navy-bg:    #F4F6FA;
+  --navy-bd:    #D5DDE8;
+  --gold:       #B8860B;
+  --gold-2:     #9A7109;
+  --gold-bg:    #FBF6E8;
+  --gold-bd:    #ECE0B7;
+  --ai:         #7C3AED;
+  --ai-2:       #6D28D9;
+  --ai-bg:      #F5F0FF;
+  --ai-bd:      #DDD0FA;
+  --green:      #047857;
+  --green-bg:   #ECFDF5;
+  --green-bd:   #A7F3D0;
+  --red:        #B91C1C;
+  --red-bg:     #FEF2F2;
+  --red-bd:     #FCA5A5;
+  --amber:      #B45309;
+  --amber-bg:   #FFFBEB;
+  --amber-bd:   #FCD34D;
+  --teal:       #0F766E;
+  --teal-bg:    #F0FDFA;
+  --teal-bd:    #99F6E4;
+  --blue:       #2563EB;
+  --blue-bg:    #EFF6FF;
+  --blue-bd:    #BFDBFE;
+  --sh-1: 0 1px 2px rgba(10, 14, 26, 0.04);
+  --sh-2: 0 2px 4px rgba(10, 14, 26, 0.05), 0 1px 2px rgba(10, 14, 26, 0.03);
+  --sh-3: 0 4px 12px rgba(10, 14, 26, 0.06), 0 1px 3px rgba(10, 14, 26, 0.04);
+  --r-sm: 4px; --r-md: 8px; --r-lg: 12px;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --sans: 'IBM Plex Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'IBM Plex Mono', 'JetBrains Mono', Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; color: var(--ink); margin: 0; }
+h1 { font-size: 32px; line-height: 1.2; }
+h2 { font-size: 22px; line-height: 1.25; }
+h3 { font-size: 16px; line-height: 1.35; }
+.mono { font-family: var(--mono); }
+.text-mute { color: var(--ink-3); }
+.text-mute-2 { color: var(--ink-4); }
+.deck { color: var(--ink-3); font-size: 14px; line-height: 1.6; }
+
+/* Layout */
+.shell { max-width: 1240px; margin: 0 auto; padding: 32px 28px 80px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 20px; border-bottom: 1px solid var(--hairline); margin-bottom: 28px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 6px;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-weight: 600; font-size: 18px;
+}
+.brand-text .t1 { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.brand-text .t2 { font-size: 11px; color: var(--ink-4); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+.topbar-right { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--ink-4); }
+.api-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 20px;
+  background: var(--surface-2); border: 1px solid var(--hairline);
+  font-size: 11px; font-weight: 500; color: var(--ink-3);
+  cursor: pointer; transition: background 0.15s;
+}
+.api-pill:hover { background: var(--surface-3); }
+.api-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+.api-pill.ok .dot { background: var(--green); }
+
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 32px 36px;
+  margin-bottom: 24px;
+  box-shadow: var(--sh-1);
+}
+.hero h1 { margin-bottom: 8px; }
+.hero .lede { font-family: var(--serif); font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 680px; }
+.hero .mission {
+  display: flex; gap: 24px; margin-top: 22px; padding-top: 20px;
+  border-top: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+.mission-item { flex: 1 1 200px; min-width: 180px; }
+.mission-item .label { font-size: 11px; color: var(--ink-4); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; margin-bottom: 4px; }
+.mission-item .value { font-size: 13px; color: var(--ink-2); font-weight: 500; line-height: 1.45; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 24px 26px;
+  margin-bottom: 18px;
+  box-shadow: var(--sh-1);
+}
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.card-head h2 { margin-bottom: 4px; }
+.card-head .sub { font-size: 13px; color: var(--ink-3); line-height: 1.5; max-width: 540px; }
+.card-num {
+  font-family: var(--serif); font-size: 12px; font-weight: 600;
+  color: var(--gold); letter-spacing: 0.05em;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+
+/* Form controls */
+.input, .textarea {
+  display: block; width: 100%;
+  padding: 10px 12px;
+  font-family: var(--mono); font-size: 13px; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule);
+  border-radius: var(--r-md); outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:focus, .textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(10,37,64,0.08); }
+.textarea { font-family: var(--sans); min-height: 80px; resize: vertical; }
+.label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.hint { font-size: 12px; color: var(--ink-4); margin-top: 6px; line-height: 1.5; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: var(--r-md);
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+.btn-primary {
+  background: var(--navy); color: #fff; border-color: var(--navy);
+}
+.btn-primary:hover:not(:disabled) { background: var(--navy-2); border-color: var(--navy-2); }
+.btn-primary:disabled { background: var(--ink-mute); border-color: var(--ink-mute); cursor: not-allowed; }
+.btn-ghost {
+  background: var(--surface); color: var(--ink-2); border-color: var(--rule);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--surface-2); border-color: var(--rule-bold); }
+.btn-gold {
+  background: var(--gold); color: #fff; border-color: var(--gold);
+}
+.btn-gold:hover:not(:disabled) { background: var(--gold-2); border-color: var(--gold-2); }
+.btn-sm { padding: 6px 11px; font-size: 12px; }
+.btn-danger { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
+.btn-danger:hover:not(:disabled) { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* File drop */
+.dropzone {
+  border: 2px dashed var(--rule);
+  border-radius: var(--r-lg);
+  padding: 36px 24px;
+  text-align: center;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--navy); background: var(--navy-bg); }
+.dropzone .icon { font-size: 28px; margin-bottom: 10px; color: var(--ink-4); }
+.dropzone .text { font-size: 14px; color: var(--ink-2); font-weight: 500; margin-bottom: 4px; }
+.dropzone .subtext { font-size: 12px; color: var(--ink-4); }
+.dropzone input[type="file"] { display: none; }
+
+/* Queue table */
+.queue-summary {
+  display: flex; gap: 18px; padding: 12px 16px;
+  background: var(--surface-2); border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.q-stat { display: flex; flex-direction: column; gap: 2px; }
+.q-stat .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-4); font-weight: 600; }
+.q-stat .val { font-size: 18px; font-family: var(--serif); font-weight: 600; color: var(--ink); }
+.q-stat.success .val { color: var(--green); }
+.q-stat.fail .val { color: var(--red); }
+.q-stat.run .val { color: var(--ai); }
+
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tbl th {
+  text-align: left; padding: 9px 10px;
+  background: var(--surface-2); border-bottom: 1px solid var(--rule);
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--ink-3); font-weight: 600; white-space: nowrap;
+}
+table.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+table.tbl tr:last-child td { border-bottom: none; }
+table.tbl tr:hover td { background: var(--surface-2); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.pill-pending { background: var(--surface-3); color: var(--ink-4); }
+.pill-running { background: var(--ai-bg); color: var(--ai-2); border: 1px solid var(--ai-bd); }
+.pill-done    { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+.pill-error   { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+
+.verdict-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.verdict-GO    { background: var(--green); color: #fff; }
+.verdict-MAYBE { background: var(--amber); color: #fff; }
+.verdict-SKIP  { background: var(--ink-mute); color: #fff; }
+.verdict-HIGH   { background: var(--green); color: #fff; }
+.verdict-MEDIUM { background: var(--amber); color: #fff; }
+.verdict-LOW    { background: var(--ink-mute); color: #fff; }
+
+/* Progress bar */
+.progress-track {
+  height: 6px; background: var(--surface-3); border-radius: 3px;
+  overflow: hidden; margin: 14px 0 4px;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--navy) 0%, var(--ai) 100%);
+  width: 0%; transition: width 0.3s ease;
+}
+.progress-text { font-size: 12px; color: var(--ink-4); }
+
+/* Detail drawer */
+.drawer-back {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10,14,26,0.4); backdrop-filter: blur(2px);
+  z-index: 50; display: none;
+}
+.drawer-back.open { display: block; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 580px; max-width: 90vw;
+  background: var(--surface); box-shadow: -8px 0 24px rgba(10,14,26,0.1);
+  z-index: 51; overflow-y: auto; padding: 28px 30px;
+  transform: translateX(100%); transition: transform 0.25s ease;
+}
+.drawer.open { transform: translateX(0); }
+.drawer-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding-bottom: 16px; margin-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+.drawer-head .domain { font-family: var(--mono); font-size: 12px; color: var(--ink-4); margin-bottom: 4px; }
+.drawer-close { cursor: pointer; padding: 4px 9px; border-radius: 4px; border: 1px solid var(--rule); background: var(--surface); font-size: 16px; color: var(--ink-3); line-height: 1; }
+.drawer-close:hover { background: var(--surface-2); }
+.drawer h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); margin: 22px 0 10px; font-family: var(--sans); font-weight: 600; }
+.drawer h3:first-of-type { margin-top: 0; }
+.drawer .kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; font-size: 13px; }
+.drawer .kv .k { color: var(--ink-4); font-size: 12px; }
+.drawer .kv .v { color: var(--ink-2); }
+.drawer .score-row {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  background: var(--surface-2); padding: 14px 16px; border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+}
+.drawer .score-row .scoreblk { flex: 1 1 130px; }
+.drawer .score-row .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-4); font-weight: 600; }
+.drawer .score-row .num { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+.drawer .score-row .max { font-size: 13px; color: var(--ink-mute); }
+.drawer ul.bullets { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+.drawer ul.bullets li { margin-bottom: 4px; }
+.drawer .rationale {
+  background: var(--gold-bg); border: 1px solid var(--gold-bd);
+  border-radius: var(--r-md); padding: 12px 14px;
+  font-family: var(--serif); font-size: 14px; line-height: 1.55; color: var(--ink);
+}
+.drawer .angle {
+  background: var(--ai-bg); border: 1px solid var(--ai-bd);
+  border-radius: var(--r-md); padding: 12px 14px;
+  font-size: 13px; line-height: 1.55; color: var(--ink-2);
+}
+.src-link { color: var(--blue); text-decoration: none; font-size: 12px; word-break: break-all; }
+.src-link:hover { text-decoration: underline; }
+
+/* Modal */
+.modal-back {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10,14,26,0.4); backdrop-filter: blur(2px);
+  z-index: 60; display: none; align-items: center; justify-content: center;
+}
+.modal-back.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: var(--r-lg);
+  width: 520px; max-width: 92vw; padding: 28px 30px;
+  box-shadow: var(--sh-3);
+}
+.modal h2 { margin-bottom: 6px; }
+.modal .sub { color: var(--ink-3); font-size: 13px; line-height: 1.55; margin-bottom: 16px; }
+.modal-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+.divider { height: 1px; background: var(--hairline); margin: 14px 0; }
+
+.flag-eu {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 1px 7px; border-radius: 10px;
+  font-size: 11px; font-weight: 600;
+  background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd);
+}
+
+.toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: var(--ink); color: #fff;
+  padding: 12px 18px; border-radius: var(--r-md);
+  font-size: 13px; font-weight: 500;
+  box-shadow: var(--sh-3); z-index: 70;
+  opacity: 0; transform: translateY(8px); transition: all 0.25s;
+  pointer-events: none; max-width: 360px;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.error { background: var(--red); }
+.toast.success { background: var(--green); }
+
+.dup-badge {
+  display: inline-flex; align-items: center;
+  padding: 1px 6px; margin-left: 4px;
+  border-radius: 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+  background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd);
+  font-family: var(--mono);
+  cursor: help;
+}
+.disclaimer-note {
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-bd);
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+  color: var(--amber);
+  font-style: italic;
+  line-height: 1.45;
+}
+.fit-mini {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  padding: 1px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.product-chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; margin: 2px 4px 2px 0;
+  border-radius: 10px;
+  font-size: 11px; font-weight: 600;
+  background: var(--navy-bg); color: var(--navy); border: 1px solid var(--navy-bd);
+}
+.product-chip.direct { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); }
+.product-chip.adjacent { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+.product-chip.weak { background: var(--surface-3); color: var(--ink-3); border-color: var(--hairline); }
+.fit-pill {
+  display: inline-flex; align-items: center;
+  padding: 1px 7px; border-radius: 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-right: 4px;
+  font-family: var(--sans);
+}
+.fit-pill.strong { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+.fit-pill.qualified { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+.fit-pill.adjacent { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+.fit-pill.weak { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+.fit-pill.disqualified { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+.fit-pill.off-topic { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+@media (max-width: 720px) {
+  .shell { padding: 20px 16px 60px; }
+  .hero { padding: 24px 20px; }
+  .card { padding: 18px 18px; }
+  table.tbl { font-size: 12px; }
+  table.tbl th, table.tbl td { padding: 7px 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text">
+        <div class="t1">Aurora Purchase Predictor (AI)</div>
+        <div class="t2">Baseline + web_search · Per-row purchase probability</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="persist-pill" class="api-pill" style="cursor: default; display: none; background: var(--green-bg); border-color: var(--green-bd); color: var(--green)"></span>
+      <span id="model-pill" class="api-pill" style="cursor: default">claude-sonnet-4-5</span>
+      <span id="build-version" class="api-pill" style="cursor: default; background: var(--green-bg); border-color: var(--green-bd); color: var(--green); font-weight: 600">BUILD v8 · ICP-PAUSE</span>
+      <span id="api-pill" class="api-pill" onclick="openApiModal()">
+        <span class="dot"></span>
+        <span id="api-pill-text">API key needed</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>Predict who buys next quarter.</h1>
+    <p class="lede">Upload Q1 2025 with purchase outcomes — the engine learns which (Country × Product × Industry × Traffic Source) combinations actually convert. Then upload Q1 2026 leads and Claude web-researches each one, combining the historical baseline with live signals (CISO hires, breaches, NIS2 deadlines, vendor incumbency) to predict purchase probability per row.</p>
+    <div class="mission">
+      <div class="mission-item">
+        <div class="label">Method</div>
+        <div class="value">Statistical prior × web-research adjustment</div>
+      </div>
+      <div class="mission-item">
+        <div class="label">Prior</div>
+        <div class="value">Computed from your Q1 2025 history (no guessing)</div>
+      </div>
+      <div class="mission-item">
+        <div class="label">Inputs</div>
+        <div class="value">Q1 2025 (training) + Q1 2026 (predict) Excel/CSV</div>
+      </div>
+      <div class="mission-item">
+        <div class="label">Engine</div>
+        <div class="value">Claude Sonnet 4.5 · web_search · ~10s / domain</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── Card 0: Training upload ─────────── -->
+  <div class="card" id="train-card">
+    <div class="card-head">
+      <div>
+        <div class="card-num">Step 1</div>
+        <h2>Upload Q1 2025 historical data (training)</h2>
+        <div class="sub">Excel / CSV with columns: <span class="mono">Country, Product, Domain, Lead Status, Grouped Industry, Traffic Source</span>. "Lead Status" identifies which rows actually purchased — values containing "purchase" / "won" (case-insensitive) are treated as positives. The tool computes the statistical baseline (overall conversion rate + per-dimension rates + exact-combo rates) which feeds every Q1 2026 prediction.</div>
+      </div>
+    </div>
+    <label class="dropzone" id="train-dz">
+      <input type="file" id="train-input" accept=".xlsx,.xls,.csv" onchange="handleTrainingFile(event)">
+      <div class="icon">▤</div>
+      <div class="text" id="train-dz-text">Drop Q1 2025 training file here, or click to select</div>
+      <div class="subtext" id="train-dz-sub">.xlsx, .xls, .csv up to 10 MB</div>
+    </label>
+    <div id="train-summary" style="display:none;margin-top:20px"></div>
+    <div id="icp-learn-section" style="display:none;margin-top:20px;padding-top:20px;border-top:1px dashed var(--rule)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px">
+        <div>
+          <div class="card-num" style="margin-bottom:4px">Step 1.5 (recommended)</div>
+          <h3>Learn the ICP — enrich the Q1 2025 purchased domains</h3>
+          <div class="sub" style="margin-top:6px">Statistical buckets aren't enough. Click the button to web-research every domain that actually purchased — extracting employees, tech stack, regulatory drivers, and triggers from the 12 months before purchase. The aggregated profile gets injected into every Q1 2026 prediction so the AI matches against actual buyer fingerprints, not just demographics.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-ghost btn-sm" id="btn-icp-pause" onclick="toggleIcpPause()" style="display:none;white-space:nowrap">⏸ Pause</button>
+          <button class="btn btn-primary btn-sm" id="btn-icp-enrich" onclick="runIcpEnrichment()" style="white-space:nowrap">🔍 Learn ICP from purchasers</button>
+        </div>
+      </div>
+      <div id="icp-enrich-error" style="display:none;margin-top:10px;padding:10px 14px;background:var(--red-bg);border:1px solid var(--red-bd);border-radius:var(--r-md);font-size:12.5px;color:var(--red);font-weight:500"></div>
+      <div id="icp-enrichment-progress" style="display:none"></div>
+      <div id="icp-profile-display" style="display:none;margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ─────────── Card 1: Upload ─────────── -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-num">Step 2</div>
+        <h2>Upload Q1 2026 leads</h2>
+        <div class="sub">Q1 2026 (or any future-quarter) leads to predict. Required columns: <span class="mono">Domain</span>, <span class="mono">Country</span>, <span class="mono">Product</span>, <span class="mono">Grouped Industry</span>, <span class="mono">Traffic Source</span>. Lead Status is ignored on this file. Each row will be scored against the baseline from Step 0 below.</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="downloadTemplate()">↓ Template</button>
+    </div>
+
+    <label class="dropzone" id="dropzone">
+      <input type="file" id="fileinput" accept=".xlsx,.xls,.csv" onchange="handleFile(event)">
+      <div class="icon">▤</div>
+      <div class="text" id="dz-text">Drop a file here, or click to select</div>
+      <div class="subtext" id="dz-sub">Accepts .xlsx, .xls, .csv up to 5 MB</div>
+    </label>
+
+    <div id="parsed-summary" style="display:none;margin-top:14px"></div>
+  </div>
+
+  <!-- ─────────── Card 2: Run ─────────── -->
+  <div class="card" id="run-card" style="display:none">
+    <div class="card-head">
+      <div>
+        <div class="card-num">Step 3</div>
+        <h2>Run AI predictions</h2>
+        <div class="sub">Each domain triggers a web-searching Claude call that scores Worth-time, ManageEngine product-fit, and flags cold-email risk. We process <strong>2 in parallel</strong> with auto-retry on 529 errors. Rate: <strong>~60-90 min and $12-18 per 100 rows</strong> (5-8 web_searches per domain at concurrency 2). Calibrated from observed runs..<div id="step2-estimate" style="margin-top:6px;font-size:12px;color:var(--ink-3)"></div></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" id="btn-pause" onclick="togglePause()" style="display:none">⏸ Pause</button>
+        <button class="btn btn-primary" id="btn-run" onclick="runQueue()">▶ Run enrichment</button>
+      </div>
+    </div>
+
+    <div class="queue-summary" id="queue-summary"></div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text">Idle — press Run to begin.</div>
+
+    <div style="overflow-x:auto;margin-top:18px;max-height:380px;overflow-y:auto;border:1px solid var(--hairline);border-radius:var(--r-md)">
+      <table class="tbl" id="queue-table">
+        <thead>
+          <tr>
+            <th style="width:30px">#</th>
+            <th style="width:34%">Domain</th>
+            <th style="width:85px">Status</th>
+            <th style="width:60px">Score</th>
+            <th style="width:75px">Verdict</th>
+            <th>One-liner</th>
+          </tr>
+        </thead>
+        <tbody id="queue-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ─────────── Card 3: Results ─────────── -->
+  <div class="card" id="results-card" style="display:none">
+    <div class="card-head">
+      <div>
+        <div class="card-num">Step 4</div>
+        <h2>Predictions &amp; export</h2>
+        <div class="sub">Click any row to see the full enrichment, scoring breakdown, sources, and recommended outreach angle. Export to Excel for the SDR queue.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="filterResults('all')" id="f-all">All</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterResults('HIGH')" id="f-high">HIGH</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterResults('MEDIUM')" id="f-medium">MEDIUM</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterResults('LOW')" id="f-low">LOW</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportInteractiveHTML()" title="Standalone HTML file with the same filters + drawer — share-friendly snapshot">↗ Export HTML</button>
+        <button class="btn btn-gold btn-sm" onclick="exportExcel()">↗ Export Excel</button>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md)">
+      <input type="search" id="search-input" placeholder="🔍 Search domain, company, or exec name…"
+        style="flex:1 1 260px;min-width:220px;padding:8px 12px;font-size:13px;font-family:var(--sans);background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md);outline:none"
+        oninput="onSearchChange(this.value)">
+      <select id="filter-company-fit" onchange="onFitFilterChange()" class="filter-select" style="padding:7px 10px;font-size:12.5px;font-family:var(--sans);border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface);color:var(--ink-2);cursor:pointer">
+        <option value="all">Company fit: any</option>
+        <option value="strong">Company: STRONG</option>
+        <option value="qualified">Company: QUALIFIED</option>
+        <option value="weak">Company: WEAK</option>
+        <option value="disqualified">Company: DISQUALIFIED</option>
+      </select>
+      <select id="filter-email-risk" onchange="onFitFilterChange()" class="filter-select" style="padding:7px 10px;font-size:12.5px;font-family:var(--sans);border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface);color:var(--ink-2);cursor:pointer">
+        <option value="all">Email risk: any</option>
+        <option value="low">Email: LOW risk</option>
+        <option value="medium">Email: MEDIUM risk</option>
+        <option value="high">Email: HIGH risk</option>
+        <option value="very-high">Email: VERY HIGH risk</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="toggleGroupByDomain()" id="btn-group" title="Cluster rows by company">▤ Group by domain</button>
+      <button class="btn btn-ghost btn-sm" onclick="toggleManualReview()" id="btn-manual-review" title="Show only rows the AI couldn't verify — candidates for manual SDR review">🔍 Unverified only</button>
+      <button class="btn btn-ghost btn-sm" onclick="resetFilters()" id="btn-reset-filters" style="font-size:11px">✕ Reset</button>
+      <span id="filter-result-count" style="margin-left:auto;font-size:11.5px;color:var(--ink-4)"></span>
+    </div>
+
+    <div style="overflow-x:auto;border:1px solid var(--hairline);border-radius:var(--r-md)">
+      <table class="tbl" id="results-table">
+        <thead>
+          <tr>
+            <th style="width:30px">#</th>
+            <th style="width:170px">Domain</th>
+            <th style="width:170px">Company</th>
+            <th style="width:110px">NL/BE</th>
+            <th style="width:80px">Email risk</th>
+            <th style="width:75px">Match</th>
+            <th style="width:55px">WT/PF</th>
+            <th style="width:55px">Score</th>
+            <th style="width:70px">Verdict</th>
+            <th>Opinion · disclaimer</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ─────────── API key modal ─────────── -->
+<div class="modal-back" id="api-modal">
+  <div class="modal">
+    <h2>Anthropic API key</h2>
+    <p class="sub">Required to run web-searching Claude calls. The key stays in this browser's localStorage — never sent anywhere except <span class="mono">api.anthropic.com</span>. Get one at <a href="https://console.anthropic.com" target="_blank" style="color:var(--blue)">console.anthropic.com</a>.</p>
+    <label class="label">API key</label>
+    <input type="password" class="input" id="api-input" placeholder="sk-ant-api03-...">
+    <div class="hint">Make sure the key has <strong>web_search</strong> enabled and a positive credit balance. Each domain costs roughly 4-8 cents of API usage.</div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeApiModal()">Cancel</button>
+      <button class="btn btn-ghost" id="btn-test" onclick="testApiKey()">Test connection</button>
+      <button class="btn btn-primary" onclick="saveApiKey()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── Drawer ─────────── -->
+<div class="drawer-back" id="drawer-back" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div id="drawer-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════ */
+/* Strip every byte that isn't printable 7-bit ASCII (0x21-0x7E) plus normalize.
+   Anthropic API keys are pure ASCII; mobile keyboards, password managers, and
+   email clients love to inject zero-width spaces, smart quotes, bidi marks,
+   and NBSPs which then make fetch() throw the ISO-8859-1 header error. */
+function cleanApiKey(raw) {
+  if (!raw) return '';
+  let s = String(raw);
+  // Normalize unicode first (collapses NFC weirdness)
+  try { s = s.normalize('NFKC'); } catch (e) {}
+  // Strip ANYTHING that isn't a printable ASCII character.
+  // This is aggressive but safe — real API keys only use [A-Za-z0-9_-].
+  s = s.replace(/[^\x21-\x7E]/g, '');
+  return s.trim();
+}
+
+const state = {
+  apiKey: cleanApiKey(localStorage.getItem('aurora_api_key') || ''),
+  model: 'claude-sonnet-4-5',
+  domains: [],            // array of { id, domain, raw, status, result, error }
+  passthroughColumns: [], // original Excel headers besides domain
+  columnMap: {},
+  fileName: '',
+  training: null,         // { rows, fileName, columnMap }
+  baseline: null,         // computed conversion baseline from Q1 2025
+  icpEnrichment: null,    // { queue: [items], status, doneCount }
+  icpProfile: null,       // aggregated profile injected into prediction prompt
+  isRunning: false,
+  isPaused: false,
+  currentFilter: 'all',
+  searchQuery: '',
+  filterCompanyFit: 'all',
+  filterEmailRisk: 'all',
+  filterManualReview: false,
+  groupByDomain: false,
+  concurrency: 2,
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   PERSISTENCE — auto-save state to localStorage so refresh / browser
+   restart doesn't wipe enriched data. Debounced to avoid hammering
+   localStorage on every fast-completing call.
+═══════════════════════════════════════════════════════════════ */
+const STORAGE_KEY = 'aurora_purchase_predictor_ai_state_v1';
+let saveStateTimer = null;
+let lastSaveAt = 0;
+
+function saveState() {
+  clearTimeout(saveStateTimer);
+  saveStateTimer = setTimeout(() => {
+    if (!state.domains.length) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      return;
+    }
+    try {
+      const payload = {
+        version: 1,
+        savedAt: Date.now(),
+        fileName: state.fileName || '',
+        domains: state.domains,
+        passthroughColumns: state.passthroughColumns,
+        columnMap: state.columnMap || {},
+        baseline: state.baseline,
+        trainingFileName: state.training && state.training.fileName,
+        // Persist the FULL training rows + column map so ICP enrichment can be run
+        // after a page refresh. Without this, state.training.rows would be empty on
+        // restore and "Learn ICP" silently fails.
+        trainingRows: state.training && state.training.rows,
+        trainingColumnMap: state.training && state.training.columnMap,
+        icpEnrichment: state.icpEnrichment,
+        icpProfile: state.icpProfile,
+      };
+      const json = JSON.stringify(payload);
+      localStorage.setItem(STORAGE_KEY, json);
+      lastSaveAt = Date.now();
+      updatePersistenceIndicator();
+    } catch (e) {
+      console.warn('Could not save state to localStorage:', e && e.message);
+      if (e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message)))) {
+        toast('localStorage full — progress can\'t be saved. Export Excel to preserve work.', 'error');
+      }
+    }
+  }, 600);
+}
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const payload = JSON.parse(raw);
+    if (!payload || !payload.domains || !payload.domains.length) return null;
+    if (payload.version !== 1) {
+      console.warn('Saved state version mismatch — ignoring');
+      return null;
+    }
+    // Restore
+    state.domains = payload.domains;
+    state.passthroughColumns = payload.passthroughColumns || [];
+    state.columnMap = payload.columnMap || {};
+    state.fileName = payload.fileName || '';
+    state.baseline = payload.baseline || null;
+    state.icpEnrichment = payload.icpEnrichment || null;
+    state.icpProfile = payload.icpProfile || null;
+    if (payload.trainingFileName) {
+      state.training = {
+        fileName: payload.trainingFileName,
+        rows: payload.trainingRows || [],
+        columnMap: payload.trainingColumnMap || (state.baseline && state.baseline.columnMap) || {},
+      };
+    }
+    if (state.baseline) {
+      // Render baseline immediately
+      setTimeout(() => {
+        const dz = document.getElementById('train-dz-text');
+        if (dz) dz.textContent = (state.training && state.training.fileName) || 'restored training';
+        const dzs = document.getElementById('train-dz-sub');
+        if (dzs) dzs.textContent = state.baseline.totalLeads + ' rows · ' + state.baseline.totalPurchases + ' purchased (' + (state.baseline.overallConvRate * 100).toFixed(2) + '% conversion)';
+        if (typeof renderTrainingSummary === 'function') renderTrainingSummary();
+      }, 50);
+    }
+    // Anything mid-flight on last close gets reset to pending so it re-runs
+    state.domains.forEach(d => {
+      if (d.status === 'running') d.status = 'pending';
+      d.retryAttempt = 0;
+    });
+    lastSaveAt = payload.savedAt || 0;
+    return { count: state.domains.length, savedAt: payload.savedAt, fileName: payload.fileName };
+  } catch (e) {
+    console.warn('Could not load saved state:', e && e.message);
+    return null;
+  }
+}
+
+function clearSavedState() {
+  if (!confirm('Clear all saved data and start fresh? This cannot be undone (export first if you want a copy).')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  state.domains = [];
+  state.passthroughColumns = [];
+  state.columnMap = {};
+  state.fileName = '';
+  state.training = null;
+  state.baseline = null;
+  state.currentFilter = 'all';
+  const tds = document.getElementById('train-summary'); if (tds) tds.style.display = 'none';
+  const tdt = document.getElementById('train-dz-text'); if (tdt) tdt.textContent = 'Drop Q1 2025 training file here, or click to select';
+  const tds2 = document.getElementById('train-dz-sub'); if (tds2) tds2.textContent = '.xlsx, .xls, .csv up to 10 MB';
+  document.getElementById('dz-text').textContent = 'Drop a file here, or click to select';
+  document.getElementById('dz-sub').textContent = 'Accepts .xlsx, .xls, .csv up to 5 MB';
+  const ps = document.getElementById('parsed-summary');
+  if (ps) ps.style.display = 'none';
+  const rc = document.getElementById('run-card');
+  if (rc) rc.style.display = 'none';
+  const rsc = document.getElementById('results-card');
+  if (rsc) rsc.style.display = 'none';
+  updatePersistenceIndicator();
+  toast('Saved data cleared', 'success');
+}
+
+function formatRelativeTime(ts) {
+  if (!ts) return '';
+  const secs = Math.floor((Date.now() - ts) / 1000);
+  if (secs < 60) return 'just now';
+  if (secs < 3600) return Math.floor(secs/60) + ' min ago';
+  if (secs < 86400) return Math.floor(secs/3600) + ' hr ago';
+  return Math.floor(secs/86400) + ' day(s) ago';
+}
+
+function updatePersistenceIndicator() {
+  const el = document.getElementById('persist-pill');
+  if (!el) return;
+  if (!state.domains.length || !lastSaveAt) {
+    el.style.display = 'none';
+    return;
+  }
+  el.style.display = '';
+  el.innerHTML = '\u{1F4BE} Auto-saved ' + formatRelativeTime(lastSaveAt) + ' · <a href="javascript:void(0)" onclick="clearSavedState()" style="color:var(--red);text-decoration:none">Clear</a>';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   API KEY MODAL
+═══════════════════════════════════════════════════════════════ */
+function openApiModal() {
+  document.getElementById('api-input').value = state.apiKey || '';
+  document.getElementById('api-modal').classList.add('open');
+}
+function closeApiModal() { document.getElementById('api-modal').classList.remove('open'); }
+function saveApiKey() {
+  const raw = document.getElementById('api-input').value;
+  const cleaned = cleanApiKey(raw);
+  const stripped = raw.length - cleaned.length;
+  state.apiKey = cleaned;
+  localStorage.setItem('aurora_api_key', cleaned);
+  document.getElementById('api-input').value = cleaned;
+  renderApiPill();
+  if (!cleaned) { toast('API key cleared', 'error'); return; }
+  if (stripped > 0) toast('Saved. Stripped ' + stripped + ' invisible character' + (stripped > 1 ? 's' : '') + ' from the paste.', 'success');
+  else toast('API key saved \u2713', 'success');
+  closeApiModal();
+}
+async function testApiKey() {
+  const raw = document.getElementById('api-input').value;
+  const v = cleanApiKey(raw);
+  const stripped = raw.length - v.length;
+  if (!v) { toast('Paste a key first', 'error'); return; }
+  document.getElementById('api-input').value = v;
+  if (stripped > 0) toast('Stripped ' + stripped + ' invisible character' + (stripped > 1 ? 's' : '') + ' before testing.', 'success');
+  const btn = document.getElementById('btn-test');
+  btn.disabled = true; btn.textContent = 'Testing\u2026';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': v,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: state.model,
+        max_tokens: 16,
+        messages: [{ role: 'user', content: 'Reply with exactly: OK' }],
+      }),
+    });
+    if (resp.ok) toast('Key works \u2713', 'success');
+    else { const t = await resp.text(); toast('API ' + resp.status + ': ' + t.slice(0, 160), 'error'); }
+  } catch (e) { toast('Network/fetch error: ' + e.message, 'error'); }
+  btn.disabled = false; btn.textContent = 'Test connection';
+}
+function renderApiPill() {
+  const pill = document.getElementById('api-pill');
+  const txt = document.getElementById('api-pill-text');
+  if (state.apiKey && state.apiKey.startsWith('sk-ant-')) {
+    pill.classList.add('ok');
+    txt.textContent = 'API key set · ' + state.apiKey.slice(-6);
+  } else {
+    pill.classList.remove('ok');
+    txt.textContent = 'API key needed';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FILE UPLOAD & PARSE
+═══════════════════════════════════════════════════════════════ */
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', (e) => {
+  e.preventDefault(); dz.classList.remove('dragover');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    handleFileObject(e.dataTransfer.files[0]);
+  }
+});
+
+function handleFile(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (f) handleFileObject(f);
+}
+function handleFileObject(f) {
+  if (f.size > 5 * 1024 * 1024) { toast('File too large (max 5 MB)', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      // Auto-detect the first non-empty row as the header row. Excel files often have
+      // a blank line on top (or two), which would otherwise cause every column to be
+      // labeled __EMPTY by SheetJS, breaking column detection.
+      const rawArr = XLSX.utils.sheet_to_json(sheet, { defval: '', header: 1 });
+      let headerRow = 0;
+      for (let i = 0; i < Math.min(8, rawArr.length); i++) {
+        const nonEmpty = (rawArr[i] || []).filter(v => String(v).trim() !== '').length;
+        if (nonEmpty >= 1) { headerRow = i; break; }
+      }
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: '', range: headerRow });
+      parseRows(rows, f.name);
+    } catch (err) {
+      toast('Could not parse file: ' + err.message, 'error');
+    }
+  };
+  reader.readAsArrayBuffer(f);
+}
+// Known v1 export column names — must NEVER be auto-detected as input columns.
+// A user re-uploading their prior export shouldn't have output fields treated as inputs.
+const PRIOR_EXPORT_BLACKLIST = new Set([
+  'best contact role', 'top outreach angle', 'opinion (one-liner)', 'why (detailed)',
+  'verdict', 'total score', 'worth-time score', 'on-site likelihood', 'product fit score',
+  'status', 'confidence', 'sources', 'error', 'caps applied', 'matched products',
+  'disclaimer', 'primary product to lead with', 'named leadership', 'recent triggers',
+  'benelux presence', 'benelux offices', 'hq in benelux?', 'hq city', 'hq country',
+  'compliance drivers', 'current siem', 'current iam', 'current pam', 'current edr',
+  'cloud', 'parent company', 'listing', 'revenue', 'company', 'industry', 'sub-industry',
+  'exec seniority tier', 'role description', // role-output collision with role-input would just match exact role description above
+  'best contact role (suggested)', 'opinion', 'why',
+]);
+
+function isPurchasedStatus(val) {
+  const s = String(val || '').toLowerCase();
+  return s.includes('purchas') || s === 'won' || s === 'closed won' || s === 'closed-won';
+}
+
+function handleTrainingFile(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  if (f.size > 10 * 1024 * 1024) { toast('File too large (max 10 MB)', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rawArr = XLSX.utils.sheet_to_json(sheet, { defval: '', header: 1 });
+      let headerRow = 0;
+      for (let i = 0; i < Math.min(8, rawArr.length); i++) {
+        const nonEmpty = (rawArr[i] || []).filter(v => String(v).trim() !== '').length;
+        if (nonEmpty >= 1) { headerRow = i; break; }
+      }
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: '', range: headerRow });
+      ingestTraining(rows, f.name);
+    } catch (err) {
+      toast('Could not parse training file: ' + err.message, 'error');
+    }
+  };
+  reader.readAsArrayBuffer(f);
+}
+
+function detectTrainingColumns(headers) {
+  const lower = headers.map(h => String(h).toLowerCase().trim());
+  const aliases = {
+    country:        ['country', 'countries', 'region'],
+    product:        ['product', 'products', 'tool', 'product name'],
+    domain:         ['domain', 'domains', 'company domain', 'website', 'url', 'domain name'],
+    status:         ['lead status', 'status', 'lead_status', 'leadstatus', 'outcome'],
+    industry:       ['grouped industry', 'industry', 'sector', 'vertical'],
+    trafficSource:  ['traffic source', 'source', 'lead source', 'channel'],
+  };
+  const out = {};
+  for (const [k, opts] of Object.entries(aliases)) {
+    for (const o of opts) {
+      const i = lower.indexOf(o);
+      if (i >= 0) { out[k] = headers[i]; break; }
+    }
+  }
+  return out;
+}
+
+function ingestTraining(rows, filename) {
+  if (!rows.length) { toast('No training rows found', 'error'); return; }
+  const headers = Object.keys(rows[0]);
+  const cm = detectTrainingColumns(headers);
+  const required = ['country', 'product', 'status', 'industry', 'trafficSource'];
+  const missing = required.filter(x => !cm[x]);
+  if (missing.length) { toast('Training file missing: ' + missing.join(', '), 'error'); return; }
+  state.training = { rows, fileName: filename, columnMap: cm };
+  state.baseline = computeBaseline(rows, cm);
+  saveState();
+  document.getElementById('train-dz-text').textContent = filename;
+  document.getElementById('train-dz-sub').textContent = state.baseline.totalLeads + ' rows · ' + state.baseline.totalPurchases + ' purchased (' + (state.baseline.overallConvRate * 100).toFixed(2) + '% conversion)';
+  renderTrainingSummary();
+  toast('Baseline trained — upload Q1 2026 leads in Step 2.', 'success');
+}
+
+function computeBaseline(rows, cm) {
+  const b = {
+    totalLeads: rows.length,
+    totalPurchases: 0,
+    overallConvRate: 0,
+    byDim: { country: {}, product: {}, industry: {}, trafficSource: {} },
+    byCombo: {},
+    columnMap: cm,
+    trainedAt: Date.now(),
+  };
+  rows.forEach(row => {
+    const purchased = isPurchasedStatus(row[cm.status]);
+    if (purchased) b.totalPurchases++;
+    const dims = {
+      country: String(row[cm.country] || '(Unknown)').trim() || '(Unknown)',
+      product: String(row[cm.product] || '(Unknown)').trim() || '(Unknown)',
+      industry: String(row[cm.industry] || '(Unknown)').trim() || '(Unknown)',
+      trafficSource: String(row[cm.trafficSource] || '(Unknown)').trim() || '(Unknown)',
+    };
+    Object.entries(dims).forEach(([d, v]) => {
+      if (!b.byDim[d][v]) b.byDim[d][v] = { leads: 0, purchased: 0, rate: 0 };
+      b.byDim[d][v].leads++;
+      if (purchased) b.byDim[d][v].purchased++;
+    });
+    const k = [dims.country, dims.product, dims.industry, dims.trafficSource].join(' | ');
+    if (!b.byCombo[k]) b.byCombo[k] = { leads: 0, purchased: 0, rate: 0, country: dims.country, product: dims.product, industry: dims.industry, trafficSource: dims.trafficSource };
+    b.byCombo[k].leads++;
+    if (purchased) b.byCombo[k].purchased++;
+  });
+  b.overallConvRate = b.totalPurchases / Math.max(1, b.totalLeads);
+  Object.values(b.byDim).forEach(d => Object.values(d).forEach(v => { v.rate = v.purchased / Math.max(1, v.leads); }));
+  Object.values(b.byCombo).forEach(v => { v.rate = v.purchased / Math.max(1, v.leads); });
+  return b;
+}
+
+function renderTrainingSummary() {
+  const b = state.baseline; if (!b) return;
+  const el = document.getElementById('train-summary');
+  function dimTable(dim, label) {
+    const rows = Object.entries(b.byDim[dim]).filter(([k,v]) => v.leads >= 3).sort((a,b) => b[1].rate - a[1].rate);
+    return '<table class="tbl"><thead><tr><th>' + label + '</th><th>Leads</th><th>Purchased</th><th>Conversion</th></tr></thead><tbody>' +
+      rows.map(([k, v]) => '<tr><td>' + escapeHtml(k) + '</td><td class="mono">' + v.leads + '</td><td class="mono">' + v.purchased + '</td><td class="mono" style="font-weight:600">' + (v.rate*100).toFixed(1) + '%</td></tr>').join('') +
+      '</tbody></table>';
+  }
+  const topCombos = Object.values(b.byCombo).filter(c => c.leads >= 3).sort((a,b) => b.rate - a.rate).slice(0, 10);
+  const topComboHtml = '<table class="tbl"><thead><tr><th>Country</th><th>Product</th><th>Industry</th><th>Traffic</th><th>Leads</th><th>Purchased</th><th>Rate</th></tr></thead><tbody>' +
+    topCombos.map(c => '<tr><td>' + escapeHtml(c.country) + '</td><td>' + escapeHtml(c.product) + '</td><td>' + escapeHtml(c.industry) + '</td><td>' + escapeHtml(c.trafficSource) + '</td><td class="mono">' + c.leads + '</td><td class="mono">' + c.purchased + '</td><td class="mono" style="font-weight:600;color:var(--green)">' + (c.rate*100).toFixed(1) + '%</td></tr>').join('') +
+    '</tbody></table>';
+  el.innerHTML =
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px">' +
+      '<div style="background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md);padding:12px 14px"><div style="font-size:10.5px;color:var(--ink-4);text-transform:uppercase;letter-spacing:0.08em;font-weight:600">Training leads</div><div style="font-family:var(--serif);font-size:24px;font-weight:600">' + b.totalLeads.toLocaleString() + '</div></div>' +
+      '<div style="background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md);padding:12px 14px"><div style="font-size:10.5px;color:var(--ink-4);text-transform:uppercase;letter-spacing:0.08em;font-weight:600">Purchased</div><div style="font-family:var(--serif);font-size:24px;font-weight:600;color:var(--green)">' + b.totalPurchases.toLocaleString() + '</div></div>' +
+      '<div style="background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md);padding:12px 14px"><div style="font-size:10.5px;color:var(--ink-4);text-transform:uppercase;letter-spacing:0.08em;font-weight:600">Overall conversion</div><div style="font-family:var(--serif);font-size:24px;font-weight:600;color:var(--gold)">' + (b.overallConvRate*100).toFixed(2) + '%</div></div>' +
+      '<div style="background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md);padding:12px 14px"><div style="font-size:10.5px;color:var(--ink-4);text-transform:uppercase;letter-spacing:0.08em;font-weight:600">Unique combos</div><div style="font-family:var(--serif);font-size:24px;font-weight:600">' + Object.keys(b.byCombo).length.toLocaleString() + '</div></div>' +
+    '</div>' +
+    '<div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;color:var(--gold);margin:14px 0 8px">Top performing combinations</div>' +
+    '<div style="overflow-x:auto;border:1px solid var(--hairline);border-radius:var(--r-md);margin-bottom:14px">' + topComboHtml + '</div>' +
+    '<div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;color:var(--gold);margin:14px 0 8px">By Product</div>' +
+    '<div style="overflow-x:auto;border:1px solid var(--hairline);border-radius:var(--r-md);margin-bottom:14px">' + dimTable('product', 'Product') + '</div>' +
+    '<div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;color:var(--gold);margin:14px 0 8px">By Country</div>' +
+    '<div style="overflow-x:auto;border:1px solid var(--hairline);border-radius:var(--r-md);margin-bottom:14px">' + dimTable('country', 'Country') + '</div>' +
+    '<div style="margin-top:14px;padding:12px 14px;background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:var(--r-md);font-size:12.5px;color:var(--ink-2)"><strong>Baseline ready.</strong> Statistical buckets are computed. To make the predictions much sharper, learn the ICP from the purchased domains using Step 1.5 below.</div>';
+  document.getElementById('icp-learn-section').style.display = '';
+  // If an enrichment was previously saved, restore the UI for it too
+  if (state.icpProfile) renderIcpProfile();
+  if (state.icpEnrichment && state.icpEnrichment.queue) renderIcpEnrichmentProgress();
+  el.style.display = '';
+}
+
+function findColumn(headers, candidates, fuzzyTokens) {
+  const lower = headers.map(h => String(h).toLowerCase().trim());
+  // Pass 1 — exact match (case/whitespace-insensitive). Always wins.
+  for (const c of candidates) {
+    const i = lower.indexOf(c);
+    if (i >= 0) return headers[i];
+  }
+  // Pass 2 — fuzzy token match, but ONLY on whole-token boundaries
+  // and skipping any header on the blacklist of known v1 export names.
+  for (let i = 0; i < headers.length; i++) {
+    const h = lower[i];
+    if (PRIOR_EXPORT_BLACKLIST.has(h)) continue;
+    // Split header into tokens on non-alphanumeric boundaries
+    const tokens = h.split(/[^a-z0-9]+/i).filter(Boolean);
+    if (fuzzyTokens.some(t => tokens.includes(t))) return headers[i];
+  }
+  return null;
+}
+
+function parseRows(rows, filename) {
+  if (!rows.length) { toast('File has no data rows', 'error'); return; }
+  const headers = Object.keys(rows[0]);
+
+  const domainKey = findColumn(headers,
+    ['domain', 'domain name', 'domains', 'website', 'website url', 'web', 'web address', 'url', 'site', 'company', 'company name', 'company domain', 'company website', 'organisation', 'organisation domain'],
+    ['domain', 'website', 'url']
+  );
+  if (!domainKey) {
+    toast('No "domain" / "website" / "url" column found. Add one and re-upload.', 'error');
+    return;
+  }
+
+  // Cold-email-era columns are now ignored. Detect the four prediction dimensions instead.
+  const countryKey = findColumn(headers, ['country', 'countries', 'region'], []);
+  const productKey = findColumn(headers, ['product', 'products', 'tool', 'product name'], []);
+  const industryKey = findColumn(headers, ['grouped industry', 'industry', 'sector', 'vertical'], []);
+  const trafficKey = findColumn(headers, ['traffic source', 'source', 'lead source', 'channel'], []);
+  // Aliases kept for compat
+  const execKey = null;
+  // Two role-related columns can coexist:
+  //   "Role" / "Title" / "Job Title" = the FORMAL TITLE (drives seniority scoring)
+  //   "Role Description" / "Duties" = the LONGER PROSE (drives role-product fit)
+  // Detect both. If only one is present, fall back gracefully.
+  const roleTitleKey = findColumn(headers,
+    ['role', 'title', 'job title', 'designation', 'position', 'job role', 'function', 'role title'],
+    []
+  );
+  const roleDescKey = findColumn(headers,
+    ['role description', 'role description (aurora live)', 'role details', 'job description', 'duties', 'responsibilities', 'role notes'],
+    []
+  );
+  // Legacy alias — keep "roleKey" pointing to whichever is "the primary role signal" for backward compat in the UI.
+  const roleKey = roleDescKey || roleTitleKey;
+  const interestKey = findColumn(headers,
+    ['interest description', 'interest description (aurora live)', 'interest', 'interests', 'aurora live interest', 'session interest', 'topic of interest', 'reason'],
+    // 'topic' / 'comment' / 'remark' removed from fuzzy — too noisy. Exact match only.
+    ['interest']
+  );
+
+  const reservedKeys = [domainKey, execKey, roleTitleKey, roleDescKey, interestKey].filter(Boolean);
+  state.passthroughColumns = headers.filter(h => !reservedKeys.includes(h));
+  state.columnMap = { domain: domainKey, exec: execKey, roleTitle: roleTitleKey, role: roleDescKey, interest: interestKey };
+
+  state.domains = [];
+  state.droppedRows = [];
+  const domainCounts = {};
+  rows.forEach((row, idx) => {
+    const raw = String(row[domainKey] || '').trim();
+    const rowNumber = idx + 2;
+    if (!raw) { state.droppedRows.push({ rowNumber, value: '(empty)', reason: 'blank' }); return; }
+    let d = raw.replace(/^@/, '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0].split('?')[0].toLowerCase();
+    if (!d) { state.droppedRows.push({ rowNumber, value: raw, reason: 'blank' }); return; }
+    if (!d.includes('.')) { state.droppedRows.push({ rowNumber, value: raw, reason: 'no-tld' }); return; }
+    const item = {
+      id: 'row-' + idx,
+      domain: d,
+      country:       countryKey  ? String(row[countryKey]  || '').trim() : '',
+      product:       productKey  ? String(row[productKey]  || '').trim() : '',
+      industry:      industryKey ? String(row[industryKey] || '').trim() : '',
+      trafficSource: trafficKey  ? String(row[trafficKey]  || '').trim() : '',
+      raw: { ...row },
+      status: 'pending',
+      result: null,
+      error: null,
+      domainOccurrences: 1,
+    };
+    state.domains.push(item);
+    domainCounts[d] = (domainCounts[d] || 0) + 1;
+  });
+
+  // Second pass: attach occurrence count per item
+  state.domains.forEach(item => { item.domainOccurrences = domainCounts[item.domain] || 1; });
+
+  if (!state.domains.length) {
+    toast('No valid domains found in that column.', 'error');
+    return;
+  }
+
+  const uniqueDomainCount = Object.keys(domainCounts).length;
+  state.fileName = filename;
+  document.getElementById('dz-text').textContent = filename;
+  document.getElementById('dz-sub').textContent = state.domains.length + ' rows parsed (' + uniqueDomainCount + ' unique domains)';
+  renderParsedSummary(filename, rows.length);
+  document.getElementById('run-card').style.display = '';
+  document.getElementById('results-card').style.display = '';
+  renderQueue();
+  renderResults();
+  updateRunEstimate();
+  saveState();
+}
+
+function updateRunEstimate() {
+  const el = document.getElementById('step2-estimate');
+  if (!el) return;
+  const n = state.domains.length;
+  if (!n) { el.textContent = ''; return; }
+  // Linear scaling: 2-4 min and $1-2 per 100 rows
+  // Realistic rates calibrated from observed runs: ~0.5 min/row, ~$0.125/row
+  // Calibrated from observed runs: ~0.7 min/row, ~$0.14/row
+  const minLow  = Math.round(n * 0.6  * 10) / 10;   // 60 min / 100 rows
+  const minHigh = Math.round(n * 0.9  * 10) / 10;   // 90 min / 100 rows
+  const costLow  = (n * 0.12).toFixed(n < 100 ? 2 : 0);
+  const costHigh = (n * 0.18).toFixed(n < 100 ? 2 : 0);
+  // Format time nicely
+  let timeText;
+  if (minHigh < 60) timeText = '~' + minLow + '-' + minHigh + ' min';
+  else timeText = '~' + (minLow/60).toFixed(1) + '-' + (minHigh/60).toFixed(1) + ' hours';
+  el.innerHTML = '<strong>For your ' + n + '-row batch:</strong> expect ' + timeText + ' and roughly <strong>$' + costLow + '-$' + costHigh + '</strong> in API costs.';
+}
+
+function renderParsedSummary(filename, totalRows) {
+  const el = document.getElementById('parsed-summary');
+  const drop = totalRows - state.domains.length;
+  const cm = state.columnMap || {};
+  const uniqueDomains = new Set(state.domains.map(d => d.domain)).size;
+  const dupRows = state.domains.filter(d => d.domainOccurrences > 1).length;
+  const detected = [];
+  if (cm.domain)    detected.push('Domain → <span class="mono">' + escapeHtml(cm.domain) + '</span>');
+  const missingHints = [];
+
+  // Detect if this file looks like a prior export of THIS tool (would mean user uploaded wrong file)
+  const lowerHeaders = Object.values(cm).filter(Boolean).concat(state.passthroughColumns || []).map(h => String(h || '').toLowerCase());
+  const isLikelyPriorExport = ['verdict', 'total score', 'total score (/100)', 'opinion (one-liner)', 'best contact role'].filter(t => lowerHeaders.includes(t)).length >= 2;
+
+  el.innerHTML = `
+    ${isLikelyPriorExport ? `<div style="margin-bottom:12px;padding:14px 16px;background:var(--amber-bg);border:1.5px solid var(--amber-bd);border-radius:var(--r-md);font-size:12.5px;color:var(--ink-2)">
+      <div style="font-weight:700;color:var(--amber);font-size:13px">\u26a0 This file looks like a previous run's export, not new Aurora-Live input</div>
+      <div style="margin-top:6px;line-height:1.5">It has columns like <span class="mono">Verdict</span> / <span class="mono">Total Score</span> / <span class="mono">Best contact role</span> \u2014 those are the tool's OUTPUT columns, not inputs. If you meant to re-score these domains with fresh Aurora-Live signals, prepare a NEW file with just: <span class="mono">Domain</span>, <span class="mono">Executive Name</span>, <span class="mono">Role Description</span>, <span class="mono">Interest Description</span>. Continuing as-is will produce results without the per-exec scoring.</div>
+    </div>` : ''}
+    <div style="padding:12px 14px;background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r-md);font-size:12.5px;color:var(--ink-2)">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+        <div><strong>${state.domains.length}</strong> rows queued · <strong>${uniqueDomains}</strong> unique domains${dupRows > 0 ? ' · ' + dupRows + ' rows share a duplicate domain' : ''}</div>
+      </div>
+      ${(() => {
+        const dropped = (state.droppedRows || []);
+        if (!dropped.length) return '';
+        const byReason = { blank: [], 'no-tld': [], duplicate: [] };
+        dropped.forEach(d => { (byReason[d.reason] || (byReason[d.reason] = [])).push(d); });
+        const sampleHtml = [];
+        if (byReason['no-tld'].length) {
+          const samples = byReason['no-tld'].slice(0, 4).map(d => '<span class="mono" style="background:var(--surface);padding:1px 6px;border:1px solid var(--hairline);border-radius:3px;font-size:11px">' + escapeHtml(d.value.slice(0, 30)) + '</span>').join(' ');
+          sampleHtml.push('<div style="margin-top:6px"><strong>' + byReason['no-tld'].length + '</strong> row(s) had no TLD (probably LinkedIn handles, names, or typos): ' + samples + (byReason['no-tld'].length > 4 ? ' <span style="color:var(--ink-mute)">and ' + (byReason['no-tld'].length - 4) + ' more</span>' : '') + '</div>');
+        }
+        if (byReason['blank'].length) {
+          sampleHtml.push('<div style="margin-top:6px"><strong>' + byReason['blank'].length + '</strong> row(s) were blank.</div>');
+        }
+        const downloadLink = '<a href="javascript:void(0)" onclick="downloadDroppedRows()" style="color:var(--blue);text-decoration:none;font-weight:500">↓ Download dropped rows as CSV</a>';
+        return `
+          <div style="margin-top:10px;padding:10px 12px;background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:var(--r-md);font-size:12px;color:var(--ink-2)">
+            <div style="font-weight:600;color:var(--amber)">⚠ ${dropped.length} row(s) were dropped during parsing</div>
+            ${sampleHtml.join('')}
+            <div style="margin-top:8px">${downloadLink}</div>
+          </div>
+        `;
+      })()}
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;color:var(--ink-3)">
+        <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-4);font-weight:600;align-self:center">Detected columns:</span>
+        ${detected.map(d => '<span style="font-size:11.5px">' + d + '</span>').join(' · ')}
+      </div>
+      ${missingHints.length ? `
+        <div style="margin-top:12px;padding:14px 16px;background:var(--red-bg);border:1.5px solid var(--red-bd);border-radius:var(--r-md)">
+          <div style="font-weight:700;color:var(--red);font-size:13px;letter-spacing:0.01em">\u26a0 Missing input column(s): ${missingHints.join(', ')}</div>
+          <div style="font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.5">
+            The tool will still run, but rows will score WITHOUT the Aurora-Live signal those columns carry. Every result will show "No interest description provided" or similar disclaimers and the outreach angle will fall back to trigger events.<br><br>
+            If this is your Aurora-Live capture file, your columns should be named exactly: <span class="mono">Domain</span>, <span class="mono">Executive Name</span>, <span class="mono">Role Description</span>, <span class="mono">Interest Description</span>. Click <strong>↓ Template</strong> above to see the expected shape.
+          </div>
+        </div>
+      ` : ''}
+      ${state.passthroughColumns.length ? `<div style="margin-top:8px;font-size:11.5px;color:var(--ink-4)">+${state.passthroughColumns.length} passthrough column(s): <span class="mono">${state.passthroughColumns.slice(0,4).map(escapeHtml).join(', ')}${state.passthroughColumns.length > 4 ? '…' : ''}</span></div>` : ''}
+    </div>
+  `;
+  el.style.display = '';
+}
+
+function downloadDroppedRows() {
+  const dropped = state.droppedRows || [];
+  if (!dropped.length) { toast('No dropped rows to export', 'error'); return; }
+  const rows = dropped.map(d => ({
+    'Row #': d.rowNumber,
+    'Value': d.value,
+    'Reason': d.reason === 'no-tld' ? 'No TLD — not domain-shaped (likely a name, handle, or typo)'
+            : d.reason === 'blank' ? 'Blank or empty cell'
+            : d.reason === 'duplicate' ? 'Duplicate of an earlier row'
+            : d.reason,
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{ wch: 10 }, { wch: 40 }, { wch: 60 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Dropped rows');
+  const stamp = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, 'aurora_dropped_rows_' + stamp + '.xlsx');
+  toast('Exported ' + dropped.length + ' dropped row(s) ✓', 'success');
+}
+
+function downloadTemplate() {
+  const data = [
+    { Domain: 'philips.com', 'Executive Name': 'Anna de Vries', 'Role': 'VP IT Security', 'Role Description': 'Responsible for the global IT security strategy, SOC operations, and compliance reporting across all business units.', 'Interest Description': 'Evaluating SIEM replacement as our Splunk contract ends Q1 — particularly interested in compliance reporting for NIS2.' },
+    { Domain: 'ing.com',     'Executive Name': 'Jan Smit',      'Role': 'Director Identity & Access', 'Role Description': 'Owns the identity and access management roadmap including user lifecycle, MFA, and access certification for the bank.', 'Interest Description': 'Looking at consolidated IAM platforms — current setup uses SailPoint + native AD and feels fragmented.' },
+    { Domain: 'asml.com',    'Executive Name': 'Pieter Klein',  'Role': 'Helpdesk Manager EMEA', 'Role Description': 'Runs the EMEA helpdesk function — primary metrics are ticket volume, first-call resolution, and password-reset efficiency.', 'Interest Description': 'Want to reduce password-reset ticket volume; exploring self-service options.' },
+    { Domain: 'aholddelhaize.com', 'Executive Name': 'Marie Janssen', 'Role': 'CISO', 'Role Description': 'Reports to the CIO; responsible for global cyber security strategy, SOC, threat detection, and audit readiness.', 'Interest Description': 'Post-DORA we need stronger AD audit trails and incident detection across our hybrid estate.' },
+  ];
+  const ws = XLSX.utils.json_to_sheet(data, { header: ['Domain', 'Executive Name', 'Role', 'Role Description', 'Interest Description'] });
+  ws['!cols'] = [{ wch: 28 }, { wch: 22 }, { wch: 28 }, { wch: 55 }, { wch: 65 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'rows');
+  XLSX.writeFile(wb, 'aurora_outbound_template.xlsx');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROMPT — the outbound prioritization brain
+═══════════════════════════════════════════════════════════════ */
+function buildOutboundPrompt(item) {
+  const domain = item.domain || '';
+  const country = item.country || '(unknown)';
+  const product = item.product || '(unknown)';
+  const industry = item.industry || '(unknown)';
+  const trafficSource = item.trafficSource || '(unknown)';
+  const b = (state.baseline) || {};
+  const overall = ((b.overallConvRate || 0) * 100).toFixed(2);
+
+  // Build the baseline context — top combos + per-dimension rates
+  const lookup = (dim, key) => (b.byDim && b.byDim[dim] && b.byDim[dim][key]) || null;
+  const cLook = lookup('country', country);
+  const pLook = lookup('product', product);
+  const iLook = lookup('industry', industry);
+  const tLook = lookup('trafficSource', trafficSource);
+  const comboKey = [country, product, industry, trafficSource].join(' | ');
+  const exactCombo = (b.byCombo && b.byCombo[comboKey]) || null;
+
+  // Top 10 combos for context
+  const topCombos = b.byCombo
+    ? Object.values(b.byCombo).filter(c => c.leads >= 3).sort((a,b) => b.rate - a.rate).slice(0, 10)
+    : [];
+  const topCombosText = topCombos.map(c =>
+    '- ' + c.country + ' | ' + c.product + ' | ' + c.industry + ' | ' + c.trafficSource + ': ' + (c.rate*100).toFixed(1) + '% (' + c.purchased + '/' + c.leads + ')'
+  ).join('\n');
+
+  const dimLine = (label, lookup) => lookup
+    ? label + ' = ' + (lookup.rate*100).toFixed(1) + '% (' + lookup.purchased + '/' + lookup.leads + ' purchased in training)'
+    : label + ' = no data in training (use overall ' + overall + '%)';
+
+  const comboLine = exactCombo
+    ? 'EXACT COMBO MATCH: ' + (exactCombo.rate*100).toFixed(1) + '% (' + exactCombo.purchased + '/' + exactCombo.leads + ' purchased in training). ' + (exactCombo.leads >= 5 ? 'Sample size is reliable.' : 'Sample size is too small (<5) — treat as weak signal, use dimensional averages instead.')
+    : 'EXACT COMBO: never seen in training data — fall back to dimensional averages.';
+
+  return `You are a purchase-prediction engine for ManageEngine. Given a single lead from Q1 2026, predict whether they will purchase based on (a) the historical baseline learned from Q1 2025, and (b) live web-research on the company.
+
+═══════════════════════════════════════════════════════════
+HISTORICAL BASELINE (learned from Q1 2025)
+═══════════════════════════════════════════════════════════
+OVERALL CONVERSION RATE: ${overall}% of leads purchased.
+
+TOP-PERFORMING COMBINATIONS (≥3 historical leads):
+${topCombosText || '(no combos with enough sample)'}
+
+THIS LEAD'S STATISTICAL PRIOR:
+${comboLine}
+- ${dimLine('Country: ' + country, cLook)}
+- ${dimLine('Product: ' + product, pLook)}
+- ${dimLine('Industry: ' + industry, iLook)}
+- ${dimLine('Traffic Source: ' + trafficSource, tLook)}
+
+═══════════════════════════════════════════════════════════
+LEARNED ICP PROFILE (from web-enriched Q1 2025 purchasers)
+═══════════════════════════════════════════════════════════
+${(() => {
+  const p = state.icpProfile;
+  if (!p) return '(ICP profile not yet learned — predictions rely only on the statistical baseline above. To get sharper predictions, run the "Learn ICP from purchasers" enrichment in Step 1.5.)';
+  const lines = [];
+  lines.push('Profile aggregated from ' + p.trainedFromCount + ' web-enriched purchased domains.');
+  if (p.employees && p.employees.median) lines.push('Typical employee size: median ' + p.employees.median.toLocaleString() + ', P25-P75 ' + (p.employees.p25||'?').toLocaleString() + ' to ' + (p.employees.p75||'?').toLocaleString() + '.');
+  if (p.industryVerified.length) lines.push('Top industries: ' + p.industryVerified.slice(0,5).map(x => x.value + ' (' + (x.pct*100).toFixed(0) + '%)').join(', ') + '.');
+  if (p.country.length) lines.push('Top countries: ' + p.country.slice(0,5).map(x => x.value + ' (' + (x.pct*100).toFixed(0) + '%)').join(', ') + '.');
+  if (p.regulatoryDrivers.length) lines.push('Most-cited regulatory drivers: ' + p.regulatoryDrivers.slice(0,5).map(x => x.value + ' (' + (x.pct*100).toFixed(0) + '%)').join(', ') + '.');
+  if (p.techStack) lines.push('Tech-stack frequencies: AD ' + (p.techStack.hasActiveDirectory*100).toFixed(0) + '%, M365 ' + (p.techStack.hasM365*100).toFixed(0) + '%, Google Workspace ' + (p.techStack.hasGoogleWorkspace*100).toFixed(0) + '%.');
+  if (p.techStack && p.techStack.currentSiemFreq.length) lines.push('Most-common pre-purchase SIEM: ' + p.techStack.currentSiemFreq.slice(0,3).map(x => x.value + ' (' + (x.pct*100).toFixed(0) + '%)').join(', ') + '.');
+  if (p.samplePurchaseReasons.length) lines.push('Sample purchase reasons across known buyers:\n' + p.samplePurchaseReasons.slice(0,5).map(r => '  - ' + r.domain + ': ' + r.reason).join('\n'));
+  return lines.join('\n');
+})()}
+
+When evaluating today's lead below, EXPLICITLY compare against this learned ICP. The closer the candidate matches the typical purchaser fingerprint (size, industry, regulatory exposure, tech stack), the more you should boost the statistical prior. Mismatches should be called out.
+
+═══════════════════════════════════════════════════════════
+TODAY'S LEAD TO PREDICT
+═══════════════════════════════════════════════════════════
+- Domain: ${domain}
+- Country: ${country}
+- Product they expressed interest in: ${product}
+- Grouped Industry: ${industry}
+- Traffic Source: ${trafficSource}
+
+═══════════════════════════════════════════════════════════
+YOUR JOB — 3 STAGES
+═══════════════════════════════════════════════════════════
+
+STAGE 1: Anchor on the statistical prior.
+Start from the baseline math:
+- If EXACT COMBO has ≥5 leads, that's your prior probability.
+- Otherwise, take a weighted average of the dimensional rates (Country / Product / Industry / Traffic Source) where weights are proportional to sample size in training.
+- This gives you a "naive prior" — what the historical numbers alone would predict.
+
+STAGE 2: Web-research the domain to find adjustment factors.
+Use web_search aggressively (5-10 searches). Look for signals that move the prior UP or DOWN:
+
+UPWARD signals (more likely to purchase):
+- Recent breach / security incident → urgent buying need
+- New CISO / CIO / IT-Security hire → fresh budget approval power
+- Active regulatory deadline (NIS2, DORA, GDPR fines, SOX) → forcing function
+- Recent funding round or M&A → spending money
+- Public commitment to digital transformation / cloud migration
+- Job postings for SIEM / IAM / security analysts → known need
+- Growing rapidly (recent hiring, revenue growth)
+- Industry peers recently purchased similar tools
+
+DOWNWARD signals (less likely to purchase):
+- Recent layoffs / restructuring → budget freeze
+- Just signed with a competitor (Splunk, Sentinel, Okta, CyberArk, etc.)
+- In bankruptcy / liquidation / acquisition transition
+- Too small (<200 employees) for ManageEngine enterprise pricing
+- Off-topic industry (creative agency, retail not-tech-heavy, etc.)
+- Recently purchased a competing tool publicly
+
+NEUTRAL signals (informative but don't shift):
+- Stable size, no major news
+- In-line with industry baseline
+
+STAGE 3: Combine prior + enrichment → final probability + verdict.
+- Multiplicatively adjust the prior: each strong upward signal can multiply by 1.5-2.5x, each strong downward signal by 0.3-0.6x. Be conservative on extreme adjustments.
+- Final probability cannot exceed 60% (we are predicting purchase in a SINGLE QUARTER from cold lead — be honest about ceiling).
+- Final probability cannot go below 0.1% (always some chance).
+
+VERDICT THRESHOLDS:
+- HIGH: predicted probability ≥ ${(b.overallConvRate * 1.5 * 100).toFixed(2)}% (1.5× overall baseline)
+- MEDIUM: between ${(b.overallConvRate * 0.7 * 100).toFixed(2)}% and ${(b.overallConvRate * 1.5 * 100).toFixed(2)}%
+- LOW: below ${(b.overallConvRate * 0.7 * 100).toFixed(2)}% (0.7× overall baseline)
+
+CONFIDENCE:
+- "high"   — Found 3+ credible web sources + exact-combo prior had ≥5 historical leads.
+- "medium" — Some web sources + dimensional prior was reasonable.
+- "low"    — Few/no web sources, or the prior had very thin samples.
+
+═══════════════════════════════════════════════════════════
+RETURN ONLY THIS JSON — no markdown, no preamble
+═══════════════════════════════════════════════════════════
+{
+  "domain": "${domain}",
+  "country": "${country}",
+  "product": "${product}",
+  "industry": "${industry}",
+  "trafficSource": "${trafficSource}",
+
+  "companyLegalName": "Verified legal name OR 'Unknown — search inconclusive'",
+  "employees": "Verified headcount with year, e.g. '12,000 (LinkedIn 2025)' OR 'Unknown'",
+  "employeesNumeric": 0,
+  "revenue": "Verified revenue or 'Unknown'",
+  "techStackSignals": "1-2 sentences on what their tech stack tells us (SIEM, identity, M365, AD presence)",
+
+  "statisticalPrior": 0.0,
+  "statisticalPriorReasoning": "How you derived the prior — name which baseline cells you used and their sample sizes",
+
+  "upwardSignals": [
+    { "signal": "1 sentence describing the signal", "source": "URL or 'training-context'", "adjustmentMagnitude": 1.5 }
+  ],
+  "downwardSignals": [
+    { "signal": "1 sentence describing the signal", "source": "URL or 'training-context'", "adjustmentMagnitude": 0.5 }
+  ],
+  "neutralFindings": ["1 sentence each — interesting but not probability-shifting facts"],
+
+  "predictedProbability": 0.0,
+  "predictedProbabilityPct": "X.XX%",
+  "liftVsBaseline": "+25% above overall / -40% below overall",
+  "verdict": "HIGH | MEDIUM | LOW",
+
+  "verdictOneLiner": "Single sentence under 200 chars — name the predicted probability, the dominant signal, and the verdict",
+  "verdictReasoning": "3-5 sentences in this order: (1) the statistical prior and why. (2) the strongest upward or downward signal from enrichment. (3) the combined final probability. (4) the recommended action (pursue aggressively / standard nurture / skip).",
+
+  "recommendedAction": "PURSUE_NOW | STANDARD_NURTURE | DEPRIORITIZE | SKIP",
+  "outreachAngle": "1-2 sentences the SDR can use as the opener — leveraging the strongest signal found (e.g. 'Saw your CISO appointment last month — wanted to share how peer banks in NL handle NIS2 audit logging with Log360').",
+
+  "appliedAdjustments": "Brief math trail: e.g. 'prior 3.2% × 1.8 (new CISO) × 0.7 (small size) = 4.0%'",
+  "confidence": "high | medium | low",
+  "verificationStatus": "verified | partial | unverified",
+  "verificationNote": "1 sentence on what was/wasn't findable",
+  "sourcesUsed": []
+}
+
+CRITICAL RULES:
+- The predictedProbability MUST be the result of (prior × adjustments). Don't just pick a number that "feels right" — show the math in appliedAdjustments.
+- If you find no upward or downward signals at all (truly nothing on the web), keep the probability equal to the statistical prior and set verdict by threshold. That's a "low confidence" prediction.
+- Never set predictedProbability > 0.60 (max 60% — be humble about predicting a single-quarter purchase from a cold lead).
+- Never set predictedProbability < 0.001 (always allow surprise).
+- If the company is in bankruptcy / acquired / defunct: predictedProbability = 0.001, verdict = LOW, action = SKIP, regardless of prior.
+- If the captured industry signal contradicts the actual industry you find on the web (e.g. they listed "Healthcare" but the company is actually a SaaS dev tool), trust the web finding and explain the mismatch in neutralFindings.`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   API CALL — one domain
+═══════════════════════════════════════════════════════════════ */
+async function enrichDomain(item) {
+  const prompt = buildOutboundPrompt(item);
+  const body = {
+    model: state.model,
+    max_tokens: 8000,
+    system: 'You are a B2B purchase-prediction analyst. You combine a historical statistical baseline (from Q1 2025 conversion data) with live web_search to predict whether a Q1 2026 lead will purchase. You are geography-agnostic — judge each lead against the learned ICP profile (which captures the actual country/industry/size mix from real buyers), not against any fixed regional bias. You use web_search aggressively to verify every claim, never invent names or numbers, and return ONLY valid JSON.',
+    messages: [{ role: 'user', content: prompt }],
+    tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 8 }],
+  };
+  // Retry on transient errors: 429 (rate limit), 529 (overloaded), 503, 502, 500, 504,
+  // and network failures. Backoff: 3s, 7s, 15s, 30s, 60s with ±25% jitter.
+  // The Anthropic API returns 529 under load and clears in 30-120s; retry covers it.
+  const TRANSIENT_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529]);
+  const MAX_ATTEMPTS = 6;
+  const BASE_DELAYS = [3000, 7000, 15000, 30000, 60000, 120000];
+  let resp = null;
+  let lastErr = null;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    item.retryAttempt = attempt > 0 ? attempt : 0;
+    if (attempt > 0) updateQueueRow(item);
+    try {
+      resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': cleanApiKey(state.apiKey),
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        body: JSON.stringify(body),
+      });
+      if (resp.ok) break;
+      // Non-2xx: decide retry vs fail
+      if (TRANSIENT_STATUSES.has(resp.status) && attempt < MAX_ATTEMPTS - 1) {
+        // Honor server-suggested retry-after if present
+        let waitMs = BASE_DELAYS[attempt];
+        const ra = resp.headers.get('retry-after');
+        if (ra) {
+          const raNum = parseFloat(ra);
+          if (!isNaN(raNum) && raNum > 0) waitMs = Math.max(waitMs, raNum * 1000);
+        }
+        // Add ±25% jitter to avoid thundering-herd
+        waitMs = Math.round(waitMs * (0.75 + Math.random() * 0.5));
+        console.warn('Domain ' + item.domain + ': API ' + resp.status + ', retrying in ' + Math.round(waitMs/1000) + 's (attempt ' + (attempt + 2) + '/' + MAX_ATTEMPTS + ')');
+        await new Promise(r => setTimeout(r, waitMs));
+        continue;
+      }
+      // Permanent error — drain body and throw
+      const txt = await resp.text();
+      throw new Error('API ' + resp.status + ': ' + txt.slice(0, 200));
+    } catch (err) {
+      // Network-level failure (no resp at all) — also retryable
+      lastErr = err;
+      if (resp && !TRANSIENT_STATUSES.has(resp.status)) throw err; // already a permanent error
+      if (attempt >= MAX_ATTEMPTS - 1) throw err;
+      let waitMs = Math.round(BASE_DELAYS[attempt] * (0.75 + Math.random() * 0.5));
+      console.warn('Domain ' + item.domain + ': fetch failed (' + (err.message || err) + '), retrying in ' + Math.round(waitMs/1000) + 's (attempt ' + (attempt + 2) + '/' + MAX_ATTEMPTS + ')');
+      await new Promise(r => setTimeout(r, waitMs));
+    }
+  }
+  item.retryAttempt = 0;
+  if (!resp || !resp.ok) throw (lastErr || new Error('Retries exhausted'));
+  const data = await resp.json();
+  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+  const parsed = extractJSON(text);
+  if (!parsed) throw new Error('Could not parse JSON from model response');
+
+  // Harvest source URLs from web_search_tool_result blocks (the model often forgets to include all of them in sourcesUsed)
+  const harvestedUrls = new Set(Array.isArray(parsed.sourcesUsed) ? parsed.sourcesUsed.filter(Boolean) : []);
+  (data.content || []).forEach(block => {
+    if (block.type === 'web_search_tool_result' && Array.isArray(block.content)) {
+      block.content.forEach(hit => {
+        if (hit && hit.type === 'web_search_result' && hit.url) harvestedUrls.add(hit.url);
+      });
+    }
+  });
+  parsed.sourcesUsed = Array.from(harvestedUrls).slice(0, 25);
+
+  parsed.tokensIn = data.usage ? data.usage.input_tokens : null;
+  parsed.tokensOut = data.usage ? data.usage.output_tokens : null;
+  return parsed;
+}
+
+function extractJSON(text) {
+  if (!text) return null;
+  // Strip <cite> tags first (Anthropic web_search inserts these)
+  const stripped = text.replace(/<cite[^>]*>/g, '').replace(/<\/cite>/g, '');
+  // Try fenced block
+  const fence = stripped.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = fence ? fence[1] : stripped;
+  // Find first { and last }
+  const first = body.indexOf('{');
+  const last = body.lastIndexOf('}');
+  if (first < 0 || last <= first) return null;
+  const json = body.slice(first, last + 1);
+  try { return JSON.parse(json); }
+  catch (e) {
+    // Try a relaxed parse — replace common LLM tics (trailing commas)
+    const relaxed = json.replace(/,(\s*[}\]])/g, '$1');
+    try { return JSON.parse(relaxed); } catch (e2) { return null; }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   QUEUE RUNNER — concurrency-limited
+═══════════════════════════════════════════════════════════════ */
+function buildIcpEnrichmentPrompt(item) {
+  const domain = item.domain || '';
+  const country = item.country || '(unknown)';
+  const product = item.product || '(unknown)';
+  const industry = item.industry || '(unknown)';
+  const trafficSource = item.trafficSource || '(unknown)';
+
+  return `You are extracting fingerprint facts about a company that PURCHASED ManageEngine ${product} in Q1 2025. Your output will be aggregated with other purchasers to learn the ICP profile.
+
+TARGET PURCHASER:
+- Domain: ${domain}
+- Country (per training): ${country}
+- Product they bought: ${product}
+- Industry (per training, may be coarse): ${industry}
+- Traffic source: ${trafficSource}
+
+USE WEB_SEARCH AGGRESSIVELY (5-8 searches) to extract verified company fingerprint:
+
+SEARCH 1 — Identity: "${domain} about" / company name search.
+SEARCH 2 — Size: "${domain} employees" OR LinkedIn / Crunchbase headcount.
+SEARCH 3 — Tech stack: "${domain} Active Directory" / "${domain} Microsoft 365" / "${domain} Splunk" / "${domain} Okta".
+SEARCH 4 — Regulatory exposure: "${domain} NIS2" / "${domain} DORA" / "${domain} GDPR" / "${domain} HIPAA" / "${domain} SOX".
+SEARCH 5 — Triggers in 12 months PRIOR to Q1 2025 (so 2024): "${domain} CISO 2024" / "${domain} breach 2024" / "${domain} acquired" / "${domain} funding 2024".
+
+Return ONLY this JSON, nothing else:
+
+{
+  "domain": "${domain}",
+  "purchasedProduct": "${product}",
+  "country": "${country}",
+  "industryFromTraining": "${industry}",
+  "trafficSource": "${trafficSource}",
+
+  "companyLegalName": "Verified or 'Unknown'",
+  "industryVerified": "PICK ONE: Banking & Finance | Insurance | Manufacturing | Retail & E-commerce | Healthcare | Pharma & Life Sciences | Government & Public Sector | Energy & Utilities | Telecoms | Technology / SaaS | Logistics & Transport | Real Estate | Education | Professional Services | Media | Construction | Food & Beverage | Other",
+  "employees": "Verified count with year",
+  "employeesNumeric": 0,
+  "revenue": "Verified or 'Unknown'",
+  "isPublic": true,
+
+  "techStack": {
+    "hasActiveDirectory": true,
+    "hasM365": true,
+    "hasGoogleWorkspace": false,
+    "currentSiemBeforePurchase": "Splunk | Sentinel | QRadar | Elastic | LogRhythm | None | Unknown",
+    "currentIamBeforePurchase": "Okta | Entra ID | Ping | SailPoint | Manual AD | Unknown",
+    "cloudPosture": "AWS | Azure | GCP | Multi | On-prem | Hybrid | Unknown"
+  },
+
+  "regulatoryDrivers": ["NIS2", "DORA", "GDPR", "SOX", "HIPAA", "PCI-DSS", "etc — list ALL that apply"],
+
+  "triggersIn2024": [
+    { "type": "leadership | breach | M&A | funding | regulatory | layoffs | expansion", "summary": "1 sentence", "month": "YYYY-MM if known", "source": "URL" }
+  ],
+
+  "hypothesizedPurchaseReason": "1-2 sentences explaining what most likely drove this company to buy ${product} in Q1 2025. Reference the strongest trigger or regulatory driver you found.",
+
+  "verificationStatus": "verified | partial | unverified",
+  "verificationNote": "1 sentence on what was/wasn't findable",
+  "sourcesUsed": []
+}
+
+Be concise. We're aggregating across many purchasers to find PATTERNS, so honesty on each row matters more than completeness.`;
+}
+
+/* ────────────────────────────────────────────────────────
+   ICP ENRICHMENT RUNNER — web-research each purchased domain
+   from Q1 2025 to learn buyer fingerprints.
+──────────────────────────────────────────────────────── */
+function showIcpError(msg) {
+  const el = document.getElementById('icp-enrich-error');
+  if (el) { el.innerHTML = '⚠ ' + msg; el.style.display = ''; }
+  toast(msg, 'error');
+}
+function clearIcpError() {
+  const el = document.getElementById('icp-enrich-error');
+  if (el) el.style.display = 'none';
+}
+
+async function runIcpEnrichment() {
+  // Diagnostic
+  console.log('[runIcpEnrichment] called');
+  clearIcpError();
+  if (!state.baseline) {
+    showIcpError('Train the baseline first (Step 1) by uploading your Q1 2025 file.');
+    return;
+  }
+  if (!state.apiKey || !state.apiKey.startsWith('sk-ant-')) {
+    openApiModal();
+    showIcpError('API key required to run web_search calls. Click the pill at the top to set it.');
+    return;
+  }
+  if (!state.training || !state.training.rows || !state.training.rows.length) {
+    showIcpError('Training rows were not retained in localStorage (likely from an older save format). Please re-upload your Q1 2025 file in Step 1.');
+    return;
+  }
+  if (!state.training.columnMap) {
+    showIcpError('Training column map is missing. Re-upload your Q1 2025 file in Step 1.');
+    return;
+  }
+  const cm = state.training.columnMap;
+  if (!cm.status || !cm.domain) {
+    showIcpError('Cannot find the Lead Status or Domain column in the training file. Re-upload with proper headers.');
+    return;
+  }
+  const purchased = state.training.rows
+    .filter(row => isPurchasedStatus(row[cm.status]))
+    .map((row, idx) => ({
+      id: 'icp-' + idx,
+      domain: String(row[cm.domain] || '').replace(/^@/, '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0].split('?')[0].toLowerCase().trim(),
+      country: String(row[cm.country] || '').trim(),
+      product: String(row[cm.product] || '').trim(),
+      industry: String(row[cm.industry] || '').trim(),
+      trafficSource: String(row[cm.trafficSource] || '').trim(),
+      status: 'pending',
+      result: null,
+      error: null,
+      retryAttempt: 0,
+    }))
+    .filter(item => item.domain && item.domain.includes('.'));
+  if (!purchased.length) {
+    const totalPurchased = state.training.rows.filter(row => isPurchasedStatus(row[cm.status])).length;
+    showIcpError('No purchased rows with valid domains. ' + (totalPurchased > 0 ? 'Found ' + totalPurchased + ' purchased but no valid domains.' : 'Found 0 purchased - check Lead Status values.'));
+    return;
+  }
+
+  const costLow = (purchased.length * 0.12).toFixed(0);
+  const costHigh = (purchased.length * 0.18).toFixed(0);
+  const timeLow = Math.round(purchased.length * 0.6);
+  const timeHigh = Math.round(purchased.length * 0.9);
+  const msg = 'About to enrich ' + purchased.length + ' purchased domains via web_search. Estimated cost: $' + costLow + ' to $' + costHigh + ', estimated time: ' + timeLow + ' to ' + timeHigh + ' min. Continue?';
+  if (!confirm(msg)) return;
+
+  // Start enrichment — its OWN queue, separate from prediction queue
+  state.icpEnrichment = { queue: purchased, status: 'running', startedAt: Date.now() };
+  state.icpPaused = false;
+  document.getElementById('btn-icp-enrich').disabled = true;
+  document.getElementById('btn-icp-enrich').textContent = 'Enriching...';
+  const pauseBtn = document.getElementById('btn-icp-pause');
+  if (pauseBtn) { pauseBtn.style.display = ''; pauseBtn.textContent = '⏸ Pause'; }
+  document.getElementById('icp-enrichment-progress').style.display = '';
+  saveState();
+
+  let active = 0, cursor = 0;
+  const concurrency = state.concurrency || 2;
+  const queue = purchased;
+
+  const pumpIcp = () => {
+    // If paused, stop launching new calls. In-flight calls finish on their own;
+    // their .finally also checks isPaused and refuses to re-pump or finalize.
+    if (state.icpPaused) return;
+    while (active < concurrency && cursor < queue.length) {
+      const item = queue[cursor++];
+      active++;
+      item.status = 'running';
+      renderIcpEnrichmentProgress();
+      enrichOnePurchaser(item).then(result => {
+        item.result = result;
+        item.status = 'done';
+        item.error = null;
+      }).catch(err => {
+        item.status = 'error';
+        item.error = String(err.message || err);
+        console.error('ICP enrich failed for', item.domain, err);
+      }).finally(() => {
+        active--;
+        renderIcpEnrichmentProgress();
+        saveState();
+        // If paused, do NOT re-pump and do NOT finalize. Wait for Resume.
+        if (state.icpPaused) return;
+        if (cursor < queue.length || active > 0) setTimeout(pumpIcp, 60);
+        else finalizeIcp();
+      });
+    }
+    if (cursor >= queue.length && active === 0 && !state.icpPaused) finalizeIcp();
+  };
+
+  // Expose pump on state so toggleIcpPause can resume it
+  state._icpPump = pumpIcp;
+  pumpIcp();
+
+  function finalizeIcp() {
+    state.icpEnrichment.status = 'done';
+    state.icpEnrichment.completedAt = Date.now();
+    state.icpPaused = false;
+    state._icpPump = null;
+    const btn = document.getElementById('btn-icp-enrich');
+    btn.disabled = false;
+    const failedCount = queue.filter(i => i.status === 'error').length;
+    btn.textContent = failedCount > 0 ? 'Retry ' + failedCount + ' failed' : 'ICP learned - re-run';
+    const pauseBtn = document.getElementById('btn-icp-pause');
+    if (pauseBtn) { pauseBtn.style.display = 'none'; pauseBtn.textContent = '⏸ Pause'; }
+    state.icpProfile = aggregateIcpProfile(queue);
+    saveState();
+    renderIcpProfile();
+    toast('ICP learned from ' + (queue.length - failedCount) + ' purchased domains', 'success');
+  }
+}
+
+function toggleIcpPause() {
+  if (!state.icpEnrichment || state.icpEnrichment.status !== 'running') return;
+  state.icpPaused = !state.icpPaused;
+  const btn = document.getElementById('btn-icp-pause');
+  if (btn) btn.textContent = state.icpPaused ? '▶ Resume' : '⏸ Pause';
+  if (state.icpPaused) {
+    toast('ICP enrichment paused. In-flight calls will still complete; new calls will not start.', 'success');
+  } else {
+    toast('Resuming ICP enrichment...', 'success');
+    if (state._icpPump) state._icpPump();
+  }
+}
+
+async function runQueue() {
+  if (!state.baseline) {
+    toast('Upload Q1 2025 training data in Step 1 first.', 'error');
+    return;
+  }
+  if (!state.apiKey || !state.apiKey.startsWith('sk-ant-')) {
+    openApiModal();
+    toast('Set your API key first', 'error');
+    return;
+  }
+  if (state.isRunning) return;
+  state.isRunning = true;
+  state.isPaused = false;
+  if (!state.runStartTime) state.runStartTime = Date.now();
+  document.getElementById('btn-run').disabled = true;
+  document.getElementById('btn-run').textContent = 'Running...';
+  const pauseBtn = document.getElementById('btn-pause');
+  pauseBtn.style.display = '';
+  pauseBtn.textContent = 'Pause';
+
+  const pending = state.domains.filter(d => d.status === 'pending' || d.status === 'error');
+  let active = 0, cursor = 0;
+  let completed = state.domains.filter(d => d.status === 'done').length;
+  const total = state.domains.length;
+
+  const pump = () => {
+    if (!state.isRunning) return;
+    if (state.isPaused) return;
+    while (active < state.concurrency && cursor < pending.length) {
+      const item = pending[cursor++];
+      active++;
+      item.status = 'running';
+      updateQueueRow(item);
+      updateProgress(completed, total);
+      enrichDomain(item).then(result => {
+        item.result = result;
+        item.status = 'done';
+        item.error = null;
+        completed++;
+      }).catch(err => {
+        item.status = 'error';
+        item.error = String(err.message || err);
+        console.error('Domain failed:', item.domain, err);
+      }).finally(() => {
+        active--;
+        updateQueueRow(item);
+        updateProgress(completed, total);
+        renderResults();
+        saveState();
+        if (state.isPaused) return;
+        if (cursor < pending.length || active > 0) setTimeout(pump, 60);
+        else finalize();
+      });
+    }
+    if (cursor >= pending.length && active === 0 && !state.isPaused) finalize();
+  };
+
+  state._pump = pump;
+  pump();
+
+  function finalize() {
+    state.isRunning = false;
+    state.isPaused = false;
+    state._pump = null;
+    state.runStartTime = null;
+    document.getElementById('btn-run').disabled = false;
+    const failed = state.domains.filter(d => d.status === 'error').length;
+    document.getElementById('btn-run').textContent = failed > 0 ? 'Retry failed (' + failed + ')' : 'Done - re-run all';
+    const pauseBtn2 = document.getElementById('btn-pause');
+    pauseBtn2.style.display = 'none';
+    pauseBtn2.textContent = 'Pause';
+    if (state.domains.length === 0) return; // no toast if nothing was queued
+    if (failed === 0) toast('All ' + state.domains.length + ' rows complete', 'success');
+    else toast(failed + ' row(s) failed', 'error');
+  }
+}
+
+async function enrichOnePurchaser(item) {
+  const prompt = buildIcpEnrichmentPrompt(item);
+  const body = {
+    model: state.model,
+    max_tokens: 4000,
+    system: 'You are a B2B purchaser-fingerprint extraction analyst. You use web_search aggressively to verify every claim. Never invent names, numbers, or sources. Return ONLY valid JSON.',
+    messages: [{ role: 'user', content: prompt }],
+    tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 8 }],
+  };
+  const TRANSIENT_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529]);
+  const MAX_ATTEMPTS = 6;
+  const BASE_DELAYS = [3000, 7000, 15000, 30000, 60000, 120000];
+  let resp = null;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    item.retryAttempt = attempt > 0 ? attempt : 0;
+    try {
+      resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': cleanApiKey(state.apiKey),
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        body: JSON.stringify(body),
+      });
+      if (resp.ok) break;
+      if (TRANSIENT_STATUSES.has(resp.status) && attempt < MAX_ATTEMPTS - 1) {
+        let waitMs = BASE_DELAYS[attempt];
+        waitMs = Math.round(waitMs * (0.75 + Math.random() * 0.5));
+        await new Promise(r => setTimeout(r, waitMs));
+        continue;
+      }
+      const txt = await resp.text();
+      throw new Error('API ' + resp.status + ': ' + txt.slice(0, 200));
+    } catch (err) {
+      if (attempt >= MAX_ATTEMPTS - 1) throw err;
+      const waitMs = Math.round(BASE_DELAYS[attempt] * (0.75 + Math.random() * 0.5));
+      await new Promise(r => setTimeout(r, waitMs));
+    }
+  }
+  if (!resp || !resp.ok) throw new Error('Retries exhausted');
+  const data = await resp.json();
+  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+  const parsed = extractJSON(text);
+  if (!parsed) throw new Error('Could not parse JSON');
+  return parsed;
+}
+
+function aggregateIcpProfile(enrichedItems) {
+  const done = enrichedItems.filter(i => i.status === 'done' && i.result);
+  if (!done.length) return null;
+  const results = done.map(i => i.result);
+
+  function freqCount(values) {
+    const m = {};
+    values.forEach(v => { if (v) m[v] = (m[v] || 0) + 1; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, c]) => ({ value: k, count: c, pct: c / results.length }));
+  }
+  function pickField(path) {
+    return results.map(r => {
+      const parts = path.split('.');
+      let v = r;
+      for (const p of parts) v = v && v[p];
+      return v;
+    });
+  }
+
+  const empNumeric = pickField('employeesNumeric').filter(n => typeof n === 'number' && n > 0).sort((a, b) => a - b);
+  const empMedian = empNumeric.length ? empNumeric[Math.floor(empNumeric.length / 2)] : null;
+  const empP25 = empNumeric.length ? empNumeric[Math.floor(empNumeric.length * 0.25)] : null;
+  const empP75 = empNumeric.length ? empNumeric[Math.floor(empNumeric.length * 0.75)] : null;
+
+  const profile = {
+    trainedFromCount: results.length,
+    trainedAt: Date.now(),
+    employees: { median: empMedian, p25: empP25, p75: empP75, sample: empNumeric.length },
+    industryVerified: freqCount(pickField('industryVerified')).slice(0, 10),
+    country: freqCount(pickField('country')).slice(0, 10),
+    productPurchased: freqCount(pickField('purchasedProduct')).slice(0, 10),
+    trafficSource: freqCount(pickField('trafficSource')).slice(0, 10),
+    techStack: {
+      hasActiveDirectory: pickField('techStack.hasActiveDirectory').filter(v => v === true).length / results.length,
+      hasM365: pickField('techStack.hasM365').filter(v => v === true).length / results.length,
+      hasGoogleWorkspace: pickField('techStack.hasGoogleWorkspace').filter(v => v === true).length / results.length,
+      currentSiemFreq: freqCount(pickField('techStack.currentSiemBeforePurchase')).slice(0, 8),
+      currentIamFreq: freqCount(pickField('techStack.currentIamBeforePurchase')).slice(0, 8),
+      cloudPostureFreq: freqCount(pickField('techStack.cloudPosture')).slice(0, 6),
+    },
+    regulatoryDrivers: (() => {
+      const all = [];
+      results.forEach(r => (r.regulatoryDrivers || []).forEach(d => all.push(d)));
+      return freqCount(all).slice(0, 15);
+    })(),
+    triggerTypes: (() => {
+      const all = [];
+      results.forEach(r => (r.triggersIn2024 || []).forEach(t => all.push(t.type)));
+      return freqCount(all);
+    })(),
+    samplePurchaseReasons: results.slice(0, 8).map(r => ({ domain: r.domain, reason: r.hypothesizedPurchaseReason })).filter(x => x.reason),
+    verifiedHigh: results.filter(r => r.verificationStatus === 'verified').length,
+  };
+  return profile;
+}
+
+function renderIcpEnrichmentProgress() {
+  const el = document.getElementById('icp-enrichment-progress');
+  if (!el || !state.icpEnrichment || !state.icpEnrichment.queue) return;
+  const q = state.icpEnrichment.queue;
+  const counts = { pending: 0, running: 0, done: 0, error: 0 };
+  q.forEach(i => counts[i.status]++);
+  const pct = q.length > 0 ? Math.round((counts.done / q.length) * 100) : 0;
+  const elapsed = state.icpEnrichment.startedAt ? Math.round((Date.now() - state.icpEnrichment.startedAt) / 60000) : 0;
+  el.innerHTML = '<div style="padding:14px 16px;background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md)">' +
+    '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)">' +
+      '<div><strong>' + q.length + '</strong> purchased</div>' +
+      '<div style="color:var(--ai)">' + counts.running + ' running</div>' +
+      '<div style="color:var(--green)">' + counts.done + ' done (' + pct + '%)</div>' +
+      '<div style="color:var(--red)">' + counts.error + ' errors</div>' +
+      '<div style="color:var(--ink-4)">' + elapsed + ' min elapsed</div>' +
+    '</div>' +
+    '<div style="background:var(--surface-3);border-radius:3px;height:5px;margin-top:8px;overflow:hidden"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg, var(--navy) 0%, var(--ai) 100%)"></div></div>' +
+  '</div>';
+}
+
+function renderIcpProfile() {
+  const el = document.getElementById('icp-profile-display');
+  const p = state.icpProfile;
+  if (!el || !p) return;
+  function freqHtml(arr) {
+    return arr.slice(0, 10).map(x => '<div style="display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid var(--hairline);font-size:12px"><span>' + escapeHtml(x.value || '(unknown)') + '</span><span class="mono" style="color:var(--ink-4)">' + x.count + ' (' + (x.pct*100).toFixed(0) + '%)</span></div>').join('');
+  }
+  el.innerHTML = '<div style="padding:16px 18px;background:var(--ai-bg);border:1px solid var(--ai-bd);border-radius:var(--r-md)">' +
+    '<h3 style="margin:0 0 8px 0;color:var(--ai-2);font-size:15px">Learned ICP profile</h3>' +
+    '<div style="font-size:12.5px;color:var(--ink-3);margin-bottom:14px">Aggregated from <strong>' + p.trainedFromCount + '</strong> web-enriched purchased domains. Injected into every Q1 2026 prediction.</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">' +
+      '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ai-2);font-weight:700;margin-bottom:6px">Employee distribution</div>' +
+        '<div style="font-size:12.5px;background:var(--surface);padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--hairline)">' +
+          (p.employees.median ? 'Median: <strong>' + p.employees.median.toLocaleString() + '</strong><br>P25-P75: ' + (p.employees.p25 || '?').toLocaleString() + ' to ' + (p.employees.p75 || '?').toLocaleString() + '<br><span style="color:var(--ink-4);font-size:11px">based on ' + p.employees.sample + ' verified counts</span>' : '<span style="color:var(--ink-mute)">Employee data unavailable</span>') +
+        '</div>' +
+      '</div>' +
+      '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ai-2);font-weight:700;margin-bottom:6px">Industries (verified)</div>' +
+        '<div style="background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--hairline)">' + freqHtml(p.industryVerified) + '</div>' +
+      '</div>' +
+      '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ai-2);font-weight:700;margin-bottom:6px">Countries</div>' +
+        '<div style="background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--hairline)">' + freqHtml(p.country) + '</div>' +
+      '</div>' +
+      '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ai-2);font-weight:700;margin-bottom:6px">Regulatory drivers</div>' +
+        '<div style="background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--hairline)">' + freqHtml(p.regulatoryDrivers) + '</div>' +
+      '</div>' +
+      '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ai-2);font-weight:700;margin-bottom:6px">Pre-purchase SIEM</div>' +
+        '<div style="background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--hairline)">' + freqHtml(p.techStack.currentSiemFreq) + '</div>' +
+      '</div>' +
+      '<div><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ai-2);font-weight:700;margin-bottom:6px">Tech stack frequencies</div>' +
+        '<div style="background:var(--surface);padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--hairline);font-size:12.5px">' +
+          'Active Directory: <strong>' + (p.techStack.hasActiveDirectory*100).toFixed(0) + '%</strong><br>' +
+          'M365: <strong>' + (p.techStack.hasM365*100).toFixed(0) + '%</strong><br>' +
+          'Google Workspace: <strong>' + (p.techStack.hasGoogleWorkspace*100).toFixed(0) + '%</strong>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    (p.samplePurchaseReasons.length ? '<div style="margin-top:14px"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ai-2);font-weight:700;margin-bottom:6px">Sample purchase reasons</div>' +
+      '<ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.6">' + p.samplePurchaseReasons.map(r => '<li><span class="mono" style="color:var(--ink-4)">' + escapeHtml(r.domain) + ':</span> ' + escapeHtml(r.reason) + '</li>').join('') + '</ul></div>' : '') +
+  '</div>';
+  el.style.display = '';
+}
+
+
+function togglePause() {
+  if (!state.isRunning) return;
+  state.isPaused = !state.isPaused;
+  const btn = document.getElementById('btn-pause');
+  btn.textContent = state.isPaused ? '▶ Resume' : '⏸ Pause';
+  if (state.isPaused) {
+    toast('Paused. In-flight calls (up to ' + state.concurrency + ') will still finish.', 'success');
+  } else {
+    toast('Resuming…', 'success');
+    if (state._pump) state._pump();
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   QUEUE / RESULTS RENDERERS
+═══════════════════════════════════════════════════════════════ */
+function renderQueue() {
+  const tb = document.getElementById('queue-body');
+  tb.innerHTML = state.domains.map((d, i) => queueRowHTML(d, i)).join('');
+  renderQueueSummary();
+}
+
+function queueRowHTML(d, i) {
+  const r = d.result;
+  // Purchase predictor uses predictedProbability (decimal 0-1). Fall back to totalScore for older runs.
+  let scoreText = '—';
+  if (r) {
+    if (typeof r.predictedProbability === 'number') {
+      scoreText = (r.predictedProbability * 100).toFixed(1) + '%';
+    } else if (r.predictedProbabilityPct) {
+      scoreText = r.predictedProbabilityPct;
+    } else if (r.totalScore) {
+      scoreText = String(r.totalScore);
+    }
+  }
+  const verdict = r ? (r.verdict || '') : '';
+  const oneliner = r ? escapeHtml(r.verdictOneLiner || '') : (d.error ? '<span style="color:var(--red)">' + escapeHtml(d.error.slice(0, 140)) + '</span>' : '');
+  const dup = d.domainOccurrences > 1 ? ' <span class="dup-badge" title="' + d.domainOccurrences + ' rows share this domain">×' + d.domainOccurrences + '</span>' : '';
+  const domLine = '<div class="mono" style="font-size:13px;color:var(--ink-2)">' + escapeHtml(d.domain) + dup + '</div>';
+  return `<tr data-id="${d.id}" onclick="showPredictionDetails('${d.id}')" style="cursor:pointer">
+    <td class="mono" style="color:var(--ink-4)">${i + 1}</td>
+    <td>${domLine}</td>
+    <td>${statusPill(d.status, d)}</td>
+    <td class="mono" style="font-weight:600">${scoreText}</td>
+    <td>${verdict ? '<span class="verdict-pill verdict-' + verdict + '">' + verdict + '</span>' : '—'}</td>
+    <td style="font-size:12.5px;color:var(--ink-3)">${oneliner}</td>
+  </tr>`;
+}
+
+// Click-to-inspect: show the full prediction including ICP-anchored reasoning
+function showPredictionDetails(id) {
+  const item = state.domains.find(d => d.id === id);
+  if (!item || !item.result) return;
+  const r = item.result;
+  const pct = typeof r.predictedProbability === 'number' ? (r.predictedProbability * 100).toFixed(2) + '%' : (r.predictedProbabilityPct || '—');
+  const lines = [
+    'DOMAIN: ' + item.domain,
+    '',
+    'Country: ' + (item.country || '?') + '  ·  Product: ' + (item.product || '?'),
+    'Industry: ' + (item.industry || '?') + '  ·  Traffic: ' + (item.trafficSource || '?'),
+    '',
+    'PREDICTED PROBABILITY: ' + pct,
+    'LIFT VS BASELINE: ' + (r.liftVsBaseline || '?'),
+    'VERDICT: ' + (r.verdict || '?'),
+    'RECOMMENDED ACTION: ' + (r.recommendedAction || '?'),
+    '',
+    'ONE-LINER:',
+    r.verdictOneLiner || '(none)',
+    '',
+    'FULL REASONING (with ICP comparison):',
+    r.verdictReasoning || '(none)',
+    '',
+    'STATISTICAL PRIOR (from Q1 2025 baseline):',
+    r.statisticalPriorReasoning || (r.statisticalPrior ? (r.statisticalPrior * 100).toFixed(2) + '%' : '(none)'),
+    '',
+    'UPWARD SIGNALS (boost prior):',
+    (r.upwardSignals || []).map(s => '  + ' + (s.signal || '?') + (s.adjustmentMagnitude ? ' [x' + s.adjustmentMagnitude + ']' : '')).join('\n') || '  (none found)',
+    '',
+    'DOWNWARD SIGNALS (lower prior):',
+    (r.downwardSignals || []).map(s => '  - ' + (s.signal || '?') + (s.adjustmentMagnitude ? ' [x' + s.adjustmentMagnitude + ']' : '')).join('\n') || '  (none found)',
+    '',
+    'APPLIED ADJUSTMENTS (math trail):',
+    r.appliedAdjustments || '(none)',
+    '',
+    'OUTREACH ANGLE:',
+    r.topOutreachAngle || r.outreachAngle || '(none)',
+  ];
+  alert(lines.join('\n'));
+}
+
+function statusPill(s, d) {
+  if (s === 'pending') return '<span class="pill pill-pending">pending</span>';
+  if (s === 'running') {
+    const r = d && d.retryAttempt;
+    const label = r && r > 0 ? 'retrying (' + r + ')' : 'running\u2026';
+    return '<span class="pill pill-running">' + label + '</span>';
+  }
+  if (s === 'done')    return '<span class="pill pill-done">done</span>';
+  if (s === 'error')   return '<span class="pill pill-error">error</span>';
+  return s;
+}
+
+function updateQueueRow(d) {
+  const i = state.domains.findIndex(x => x.id === d.id);
+  const row = document.querySelector('#queue-body tr[data-id="' + d.id + '"]');
+  if (!row) return;
+  row.outerHTML = queueRowHTML(d, i);
+  renderQueueSummary();
+}
+
+function renderQueueSummary() {
+  const counts = { pending: 0, running: 0, done: 0, error: 0 };
+  state.domains.forEach(d => counts[d.status]++);
+  // Live cost/rate meter — uses observed per-row cost of ~$0.125 and tracks runtime since first row started
+  const COST_PER_ROW = 0.125;
+  const spentSoFar = (counts.done * COST_PER_ROW).toFixed(counts.done < 50 ? 2 : 0);
+  const projectedTotal = (state.domains.length * COST_PER_ROW).toFixed(state.domains.length < 100 ? 2 : 0);
+  let rateText = '';
+  if (state.runStartTime && counts.done > 0) {
+    const elapsedMin = (Date.now() - state.runStartTime) / 60000;
+    if (elapsedMin > 0.1) {
+      const rowsPerMin = (counts.done / elapsedMin).toFixed(1);
+      const remainingMin = Math.round((counts.pending + counts.running) / Math.max(0.01, counts.done / elapsedMin));
+      const etaText = remainingMin < 60 ? remainingMin + ' min' : (remainingMin/60).toFixed(1) + ' hrs';
+      rateText = '<div class="q-stat"><div class="lbl">Rate</div><div class="val" style="font-size:14px">' + rowsPerMin + '/min</div></div>' +
+                 '<div class="q-stat"><div class="lbl">ETA</div><div class="val" style="font-size:14px">' + etaText + '</div></div>';
+    }
+  }
+  document.getElementById('queue-summary').innerHTML = `
+    <div class="q-stat"><div class="lbl">Total</div><div class="val">${state.domains.length}</div></div>
+    <div class="q-stat"><div class="lbl">Pending</div><div class="val">${counts.pending}</div></div>
+    <div class="q-stat run"><div class="lbl">Running</div><div class="val">${counts.running}</div></div>
+    <div class="q-stat success"><div class="lbl">Done</div><div class="val">${counts.done}</div></div>
+    <div class="q-stat fail"><div class="lbl">Errors</div><div class="val">${counts.error}</div></div>
+    ${rateText}
+    <div class="q-stat"><div class="lbl">Spent</div><div class="val" style="font-size:14px;color:var(--gold)">${spentSoFar}</div></div>
+    <div class="q-stat"><div class="lbl">Projected</div><div class="val" style="font-size:14px;color:var(--ink-3)">${projectedTotal}</div></div>
+  `;
+}
+
+function updateProgress(done, total) {
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Progress: ${done} / ${total} (${pct}%)`;
+}
+
+function renderResultRow(d, displayIndex) {
+  const r = d.result;
+  const nlBe = (r.nlBePresenceCategory || '').toLowerCase();
+  let nlBeBadge;
+  if (nlBe === 'hq-netherlands')      nlBeBadge = '<span class="flag-eu" style="background:var(--green-bg);color:var(--green);border-color:var(--green-bd)">HQ NL · ' + escapeHtml(r.hqCity || '') + '</span>';
+  else if (nlBe === 'hq-belgium')     nlBeBadge = '<span class="flag-eu" style="background:var(--green-bg);color:var(--green);border-color:var(--green-bd)">HQ BE · ' + escapeHtml(r.hqCity || '') + '</span>';
+  else if (nlBe === 'sites-only') {
+    const sites = [];
+    if (Array.isArray(r.sitesInNetherlands) && r.sitesInNetherlands.length) sites.push('NL ' + r.sitesInNetherlands.map(s => s.city).filter(Boolean).slice(0,2).join(','));
+    if (Array.isArray(r.sitesInBelgium) && r.sitesInBelgium.length) sites.push('BE ' + r.sitesInBelgium.map(s => s.city).filter(Boolean).slice(0,2).join(','));
+    nlBeBadge = '<span class="flag-eu">Sites · ' + escapeHtml(sites.join(' · ')) + '</span>';
+  }
+  else if (nlBe === 'none')           nlBeBadge = '<span style="color:var(--red);font-size:10.5px;font-weight:700">No NL/BE</span>';
+  else                                nlBeBadge = '<span style="color:var(--ink-mute)">—</span>';
+
+  const er = (r.emailRisk && r.emailRisk.level) || '';
+  const erMap = {
+    'low':       { label: 'LOW',       bg: 'var(--green-bg)', fg: 'var(--green)', bd: 'var(--green-bd)' },
+    'medium':    { label: 'MEDIUM',    bg: 'var(--blue-bg)',  fg: 'var(--blue)',  bd: 'var(--blue-bd)' },
+    'high':      { label: 'HIGH',      bg: 'var(--amber-bg)', fg: 'var(--amber)', bd: 'var(--amber-bd)' },
+    'very-high': { label: 'VERY HIGH', bg: 'var(--red-bg)',   fg: 'var(--red)',   bd: 'var(--red-bd)' },
+  };
+  const ev = erMap[er];
+  const erBadge = ev
+    ? '<span class="fit-pill" style="background:' + ev.bg + ';color:' + ev.fg + ';border:1px solid ' + ev.bd + '" title="' + escapeAttr((r.emailRisk && r.emailRisk.reasoning) || '') + '">' + ev.label + '</span>'
+    : '<span style="color:var(--ink-mute);font-size:11px">—</span>';
+
+  const dup = d.domainOccurrences > 1 ? ' <span class="dup-badge" title="' + d.domainOccurrences + ' rows share this domain">×' + d.domainOccurrences + '</span>' : '';
+  const primary = r.primaryProductPitch || ((r.matchedProducts || [])[0] || {}).product || '';
+  const fitStrength = ((r.matchedProducts || [])[0] || {}).fitStrength || 'weak';
+  const matchCell = primary
+    ? '<span class="product-chip ' + fitStrength + '">' + escapeHtml(primary) + '</span>'
+    : '<span style="color:var(--ink-mute);font-size:11px">no fit</span>';
+  return `<tr onclick="openDrawer('${d.id}')" style="cursor:pointer">
+    <td class="mono" style="color:var(--ink-4)">${displayIndex}</td>
+    <td><div class="mono" style="font-weight:500;color:var(--ink);font-size:13px">${escapeHtml(d.domain)}${dup}</div></td>
+    <td>
+      <div style="font-weight:500;color:var(--ink);font-size:12.5px">${escapeHtml(r.companyLegalName || '—')}</div>
+      <div style="font-size:11px;color:var(--ink-4);margin-top:1px">${escapeHtml(r.industry || '')}${r.hqCity ? ' · ' + escapeHtml(r.hqCity) : ''}</div>
+    </td>
+    <td>${nlBeBadge}</td>
+    <td>${erBadge}</td>
+    <td>${matchCell}</td>
+    <td><span class="fit-mini" title="Worth-time / Product fit">${r.worthTimeScore || 0}/${r.productFitScore || 0}</span></td>
+    <td class="mono" style="font-weight:600;font-size:15px">${r.totalScore || 0}</td>
+    <td>
+      <span class="verdict-pill verdict-${r.verdict}">${r.verdict || '—'}</span>
+      ${(r.appliedVetoes && r.appliedVetoes.length) ? '<div title="' + escapeAttr(r.appliedVetoes.join(' · ')) + '" style="margin-top:4px;font-size:9.5px;color:var(--amber);font-weight:700;letter-spacing:0.06em">↳ CAPPED</div>' : ''}
+    </td>
+    <td style="font-size:12.5px;color:var(--ink-2);max-width:340px">
+      ${r.companyFitVerdict ? '<div style="margin-bottom:5px"><span class="fit-pill ' + escapeAttr(r.companyFitVerdict) + '" title="Company-level fit">Company: ' + escapeHtml(r.companyFitVerdict) + '</span></div>' : ''}
+      ${(r.verificationStatus || '').toLowerCase() === 'unverified' ? '<div style="margin-bottom:5px"><span class="fit-pill" style="background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)" title="' + escapeAttr(r.verificationNote || 'Domain could not be verified via web search') + '">🔍 MANUAL REVIEW</span></div>' : ''}
+      ${escapeHtml(r.verdictOneLiner || '')}
+      ${r.disclaimer ? '<div class="disclaimer-note">⚠ ' + escapeHtml(r.disclaimer) + '</div>' : ''}
+    </td>
+  </tr>`;
+}
+
+function renderResults() {
+  const tb = document.getElementById('results-body');
+  const totalDone = state.domains.filter(d => d.status === 'done' && d.result).length;
+
+  let items = state.domains.filter(d => d.status === 'done' && d.result);
+
+  // Verdict filter
+  if (state.currentFilter !== 'all') {
+    items = items.filter(d => d.result.verdict === state.currentFilter);
+  }
+  // Search filter (domain / company / exec / role / industry)
+  if (state.searchQuery) {
+    const q = state.searchQuery;
+    items = items.filter(d => {
+      const r = d.result || {};
+      const hay = (d.domain + ' ' + (d.executiveName || '') + ' ' + (r.companyLegalName || '') + ' ' + (d.roleTitle || '') + ' ' + (r.industry || '')).toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  // Company-fit
+  if (state.filterCompanyFit !== 'all') {
+    items = items.filter(d => (d.result.companyFitVerdict || '').toLowerCase() === state.filterCompanyFit);
+  }
+  // Email-risk
+  if (state.filterEmailRisk !== 'all') {
+    items = items.filter(d => ((d.result.emailRisk && d.result.emailRisk.level) || '').toLowerCase() === state.filterEmailRisk);
+  }
+  // Manual-review only
+  if (state.filterManualReview) {
+    items = items.filter(d => (d.result.verificationStatus || '').toLowerCase() === 'unverified');
+  }
+
+  const counter = document.getElementById('filter-result-count');
+  if (counter) {
+    counter.textContent = items.length === totalDone
+      ? totalDone + ' rows'
+      : 'showing ' + items.length + ' of ' + totalDone + ' rows';
+  }
+
+  if (!items.length) {
+    tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--ink-4);padding:24px">No rows match the current filters. <a href="javascript:void(0)" onclick="resetFilters()" style="color:var(--blue)">Reset filters</a></td></tr>';
+    return;
+  }
+
+  if (state.groupByDomain) {
+    items.sort((a, b) => {
+      if (a.domain !== b.domain) return a.domain.localeCompare(b.domain);
+      return (b.result.totalScore || 0) - (a.result.totalScore || 0);
+    });
+    const byDomain = {};
+    items.forEach(d => {
+      if (!byDomain[d.domain]) byDomain[d.domain] = { rows: [], counts: { GO: 0, MAYBE: 0, SKIP: 0 } };
+      byDomain[d.domain].rows.push(d);
+      const v = d.result.verdict;
+      if (v) byDomain[d.domain].counts[v] = (byDomain[d.domain].counts[v] || 0) + 1;
+    });
+    const html = [];
+    let currentDomain = null;
+    let displayIdx = 0;
+    items.forEach(d => {
+      if (d.domain !== currentDomain) {
+        currentDomain = d.domain;
+        const group = byDomain[d.domain];
+        const company = (group.rows[0].result && group.rows[0].result.companyLegalName) || '';
+        const counts = group.counts;
+        const dist = [];
+        if (counts.GO)    dist.push('<span style="color:var(--green);font-weight:600">' + counts.GO + ' GO</span>');
+        if (counts.MAYBE) dist.push('<span style="color:var(--amber);font-weight:600">' + counts.MAYBE + ' MAYBE</span>');
+        if (counts.SKIP)  dist.push('<span style="color:var(--ink-4)">' + counts.SKIP + ' SKIP</span>');
+        html.push(
+          '<tr style="background:var(--surface-3);border-top:2px solid var(--rule)">' +
+            '<td colspan="10" style="padding:10px 12px;font-size:12.5px">' +
+              '<strong class="mono">' + escapeHtml(d.domain) + '</strong>' +
+              (company ? ' · <span style="color:var(--ink-2);font-weight:500">' + escapeHtml(company) + '</span>' : '') +
+              ' <span style="color:var(--ink-3);margin-left:6px">— ' + group.rows.length + ' exec' + (group.rows.length > 1 ? 's' : '') + ' visible</span>' +
+              (dist.length ? '<span style="margin-left:14px;font-size:11.5px">' + dist.join(' · ') + '</span>' : '') +
+            '</td>' +
+          '</tr>'
+        );
+      }
+      displayIdx++;
+      html.push(renderResultRow(d, displayIdx));
+    });
+    tb.innerHTML = html.join('');
+  } else {
+    items.sort((a, b) => (b.result.totalScore || 0) - (a.result.totalScore || 0));
+    tb.innerHTML = items.map((d, i) => renderResultRow(d, i + 1)).join('');
+  }
+}
+
+function onSearchChange(val) {
+  state.searchQuery = String(val || '').toLowerCase().trim();
+  renderResults();
+}
+
+function onFitFilterChange() {
+  const cf = document.getElementById('filter-company-fit');
+  const er = document.getElementById('filter-email-risk');
+  state.filterCompanyFit = cf ? cf.value : 'all';
+  state.filterEmailRisk  = er ? er.value : 'all';
+  renderResults();
+}
+
+function toggleManualReview() {
+  state.filterManualReview = !state.filterManualReview;
+  const btn = document.getElementById('btn-manual-review');
+  if (btn) {
+    btn.classList.toggle('btn-primary', state.filterManualReview);
+    btn.classList.toggle('btn-ghost', !state.filterManualReview);
+  }
+  renderResults();
+}
+
+function toggleGroupByDomain() {
+  state.groupByDomain = !state.groupByDomain;
+  const btn = document.getElementById('btn-group');
+  if (btn) {
+    btn.classList.toggle('btn-primary', state.groupByDomain);
+    btn.classList.toggle('btn-ghost', !state.groupByDomain);
+  }
+  renderResults();
+}
+
+function resetFilters() {
+  state.currentFilter = 'all';
+  state.searchQuery = '';
+  state.filterCompanyFit = 'all';
+  state.filterEmailRisk = 'all';
+  state.filterManualReview = false;
+  state.groupByDomain = false;
+  const si = document.getElementById('search-input'); if (si) si.value = '';
+  const cf = document.getElementById('filter-company-fit'); if (cf) cf.value = 'all';
+  const er = document.getElementById('filter-email-risk'); if (er) er.value = 'all';
+  const bg = document.getElementById('btn-group'); if (bg) { bg.classList.remove('btn-primary'); bg.classList.add('btn-ghost'); }
+  const bm = document.getElementById('btn-manual-review'); if (bm) { bm.classList.remove('btn-primary'); bm.classList.add('btn-ghost'); }
+  ['all','HIGH','MEDIUM','LOW'].forEach(k => {
+    const b = document.getElementById('f-' + k.toLowerCase());
+    if (b) { b.classList.remove('btn-primary'); b.classList.add('btn-ghost'); }
+  });
+  const allBtn = document.getElementById('f-all');
+  if (allBtn) { allBtn.classList.remove('btn-ghost'); allBtn.classList.add('btn-primary'); }
+  renderResults();
+}
+
+function filterResults(f) {
+  state.currentFilter = f;
+  ['all', 'HIGH', 'MEDIUM', 'LOW'].forEach(k => {
+    const btn = document.getElementById('f-' + k.toLowerCase());
+    if (btn) {
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-ghost');
+    }
+  });
+  const active = document.getElementById('f-' + f.toLowerCase());
+  if (active) { active.classList.remove('btn-ghost'); active.classList.add('btn-primary'); }
+  renderResults();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DRAWER (detail view)
+═══════════════════════════════════════════════════════════════ */
+function openDrawer(id) {
+  const d = state.domains.find(x => x.id === id);
+  if (!d || !d.result) return;
+  const r = d.result;
+  const c = document.getElementById('drawer-content');
+
+  const offices = (r.beneluxOffices || []).map(o => `
+    <li><strong>${escapeHtml(o.city || '')}, ${escapeHtml(o.country || '')}</strong> — ${escapeHtml(o.type || '')}${o.headcountEstimate ? ' · ' + escapeHtml(o.headcountEstimate) : ''}${o.source ? ' · <a class="src-link" href="' + escapeAttr(o.source) + '" target="_blank">source</a>' : ''}</li>
+  `).join('');
+
+  const triggers = (r.recentTriggers || []).map(t => `
+    <li><strong>${escapeHtml(t.type || '')}</strong> (${escapeHtml(t.date || '')}) — ${escapeHtml(t.summary || '')}<br><span style="color:var(--ink-4);font-size:12px">${escapeHtml(t.relevance || '')}</span>${t.source ? ' · <a class="src-link" href="' + escapeAttr(t.source) + '" target="_blank">source</a>' : ''}</li>
+  `).join('');
+
+  const matchedProducts = (r.matchedProducts || []).map(p => `
+    <li><span class="product-chip ${escapeAttr(p.fitStrength || 'weak')}">${escapeHtml(p.product || '?')}</span> <span style="font-size:12px;color:var(--ink-3)">${escapeHtml(p.fitStrength || '')}</span><div style="font-size:12px;color:var(--ink-3);margin-top:2px">${escapeHtml(p.why || '')}</div></li>
+  `).join('');
+
+  const vetoes = (r.appliedVetoes || []).filter(Boolean);
+  const sources = (r.sourcesUsed || []).filter(Boolean);
+  const dupNote = d.domainOccurrences > 1 ? '<span class="dup-badge" style="margin-left:8px">' + d.domainOccurrences + ' rows share this domain</span>' : '';
+
+  c.innerHTML = `
+    <div class="drawer-head">
+      <div>
+        <div class="domain">${escapeHtml(d.domain)}${dupNote}</div>
+        <h2 style="margin-top:2px">${escapeHtml(r.companyLegalName || d.domain)}</h2>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="verdict-pill verdict-${r.verdict}">${r.verdict}</span>
+          <span class="mono" style="font-size:13px;font-weight:600">${r.totalScore || 0} / 100</span>
+          ${r.companyFitVerdict ? '<span class="fit-pill ' + escapeAttr(r.companyFitVerdict) + '" title="Company-level fit">Company: ' + escapeHtml(r.companyFitVerdict) + '</span>' : ''}
+          ${r.personFitVerdict ? '<span class="fit-pill ' + escapeAttr(r.personFitVerdict) + '" title="Person-level fit">Person: ' + escapeHtml(r.personFitVerdict) + '</span>' : ''}
+          <span style="font-size:11.5px;color:var(--ink-4);text-transform:uppercase;letter-spacing:0.06em">confidence: ${escapeHtml(r.confidence || '\u2014')}</span>
+        </div>
+      </div>
+      <button class="drawer-close" onclick="closeDrawer()">\u00d7</button>
+    </div>
+
+    <h3>Aurora Live captured intent</h3>
+    <div style="background:var(--ai-bg);border:1px solid var(--ai-bd);border-radius:var(--r-md);padding:14px 16px;font-size:13px">
+      <div style="font-weight:600;color:var(--ink);font-size:14px">${escapeHtml(d.executiveName || '(no exec name)')}</div>
+      <div style="color:var(--ink);font-size:13px;font-weight:500;margin-top:2px">${escapeHtml(d.roleTitle || d.roleDescription || '(no role)')}</div>
+      ${d.roleTitle && d.roleDescription && d.roleTitle !== d.roleDescription ? '<div style="color:var(--ink-3);font-size:12px;margin-top:4px;line-height:1.5">' + escapeHtml(d.roleDescription) + '</div>' : ''}
+      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--ai-bd);font-style:italic;color:var(--ink-2);line-height:1.5">
+        ${d.interestDescription ? '\u201c' + escapeHtml(d.interestDescription) + '\u201d' : '<span style="color:var(--ink-mute);font-style:normal">No interest description provided.</span>'}
+      </div>
+      <div style="margin-top:8px;font-size:11.5px;color:var(--ai-2)">Seniority tier: <strong>${escapeHtml(r.executiveSeniorityTier || 'Unknown')}</strong></div>
+    </div>
+
+    ${r.disclaimer ? '<div class="disclaimer-note" style="margin-top:14px;font-size:13px">\u26a0 ' + escapeHtml(r.disclaimer) + '</div>' : ''}
+
+    <h3>Verdict reasoning</h3>
+    <div class="rationale">${escapeHtml(r.verdictReasoning || r.verdictOneLiner || '')}</div>
+
+    ${(() => {
+      const wt = r.worthTimeScore || 0;
+      const os = r.onsiteLikelihoodScore || 0;
+      const pf = r.productFitScore || 0;
+      const raw = wt + os + pf;
+      const finalVerdict = r.verdict || '—';
+      const bandVerdict = raw >= 70 ? 'GO' : raw >= 45 ? 'MAYBE' : 'SKIP';
+      const declaredCaps = (r.appliedVetoes || []).filter(Boolean);
+
+      // Deterministically infer caps from the underlying scores/fields.
+      // The AI sometimes forces SKIP without populating appliedVetoes — so we
+      // re-derive them here. The user sees both: AI-declared + tool-inferred.
+      const inferredCaps = [];
+      if (pf < 5) inferredCaps.push('Product-fit ' + pf + ' < 5 — off-topic interest cap → forces SKIP regardless of band');
+      const bps = (r.beneluxPresenceStrength || '').toLowerCase();
+      if (bps === 'none') inferredCaps.push('No Benelux presence — total capped at 35 (cannot be GO)');
+      const empNum = parseInt(String(r.employeesNumeric || '0').replace(/[^0-9]/g, ''), 10) || 0;
+      if (empNum > 0 && empNum < 500 && !['hq','regional-hq','major-office'].includes(bps)) {
+        inferredCaps.push('Company &lt; 500 employees globally with no enterprise Benelux office — capped at 40');
+      }
+
+      // Merge: keep AI-declared first, then add inferred ones the AI missed.
+      const declaredLower = new Set(declaredCaps.map(c => c.toLowerCase().replace(/\s+/g, ' ').trim()));
+      const inferredOnly = inferredCaps.filter(c => {
+        const norm = c.toLowerCase().replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        for (const d of declaredLower) {
+          if (d.includes('off-topic') && norm.includes('off-topic')) return false;
+          if (d.includes('benelux') && norm.includes('benelux')) return false;
+          if (d.includes('< 500') && norm.includes('500')) return false;
+        }
+        return true;
+      });
+      const allCapsHtml = [...declaredCaps.map(c => '<div style="color:var(--amber);margin-bottom:2px">• ' + escapeHtml(c) + '</div>'),
+                          ...inferredOnly.map(c => '<div style="color:var(--amber);margin-bottom:2px">• ' + c + ' <span style="font-size:10.5px;color:var(--ink-4);font-weight:500">(tool-inferred from scores)</span></div>')];
+      const anyCap = declaredCaps.length + inferredOnly.length > 0;
+      const capOverrode = bandVerdict !== finalVerdict && anyCap;
+      const unexplained = bandVerdict !== finalVerdict && !anyCap;
+      return `
+        <h3>How we got to ${escapeHtml(finalVerdict)}</h3>
+        <div style="background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md);padding:14px 16px;font-size:13px;line-height:1.6;color:var(--ink-2)">
+          <div style="display:grid;grid-template-columns:120px 1fr;gap:6px 14px;align-items:start">
+            <div style="color:var(--ink-4);font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Raw math</div>
+            <div class="mono">Worth-time ${wt} + On-site ${os} + Product-fit ${pf} = <strong style="font-size:14px">${raw}</strong></div>
+
+            <div style="color:var(--ink-4);font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Score band</div>
+            <div>${raw} → <strong>${bandVerdict}</strong> <span style="color:var(--ink-4);font-size:11.5px">(GO ≥70 · MAYBE 45-69 · SKIP &lt;45)</span></div>
+
+            <div style="color:var(--ink-4);font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Caps</div>
+            <div>${anyCap ? allCapsHtml.join('') : '<span style="color:var(--ink-mute)">none triggered</span>'}</div>
+
+            <div style="color:var(--ink-4);font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Final</div>
+            <div>
+              <span class="verdict-pill verdict-${finalVerdict}">${finalVerdict}</span>
+              ${capOverrode ? '<span style="margin-left:8px;color:var(--amber);font-size:11.5px;font-weight:600">↳ cap overrode the band (' + bandVerdict + ' → ' + finalVerdict + ')</span>' : ''}
+              ${unexplained ? '<span style="margin-left:8px;color:var(--red);font-size:11.5px;font-weight:600">⚠ AI verdict diverges from band without a declared cap — review the disclaimer</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    })()}
+
+    <h3>Score breakdown</h3>
+    <div class="score-row">
+      <div class="scoreblk">
+        <div class="lbl">Worth time</div>
+        <div class="num">${r.worthTimeScore || 0}<span class="max"> / 40</span></div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:4px">${escapeHtml(r.worthTimeReasoning || '')}</div>
+      </div>
+      <div class="scoreblk">
+        <div class="lbl">On-site likelihood</div>
+        <div class="num">${r.onsiteLikelihoodScore || 0}<span class="max"> / 40</span></div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:4px">${escapeHtml(r.onsiteLikelihoodReasoning || '')}</div>
+      </div>
+      <div class="scoreblk">
+        <div class="lbl">Product fit</div>
+        <div class="num">${r.productFitScore || 0}<span class="max"> / 20</span></div>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:4px">${escapeHtml(r.productFitReasoning || '')}</div>
+      </div>
+    </div>
+
+    <h3>Matched ManageEngine products</h3>
+    ${matchedProducts ? '<ul class="bullets">' + matchedProducts + '</ul>' : '<div style="color:var(--ink-mute);font-size:13px">No product matched to the interest text.</div>'}
+    ${r.primaryProductPitch ? '<div style="margin-top:8px;font-size:13px;color:var(--ink-2)"><strong>Lead with:</strong> ' + escapeHtml(r.primaryProductPitch) + '</div>' : ''}
+
+    <h3>Outreach angle</h3>
+    ${(() => {
+      const pfv = (r.personFitVerdict || '').toLowerCase();
+      const targetThis  = pfv === 'strong' || pfv === 'adjacent';
+      const skipThis    = pfv === 'off-topic' || pfv === 'weak';
+      const headerHtml = targetThis
+        ? '<div style="margin-bottom:10px;font-weight:600;color:var(--green);font-size:13.5px">\u2713 Target ' + escapeHtml(d.executiveName || 'this exec') + ' directly</div>'
+        : skipThis
+          ? '<div style="margin-bottom:10px;font-weight:600;color:var(--red);font-size:13.5px">\u2717 Do NOT target ' + escapeHtml(d.executiveName || 'this exec') + ' directly \u2014 person fit is <em>' + escapeHtml(pfv) + '</em></div>'
+          : '';
+      return '<div class="angle">' + headerHtml + escapeHtml(r.topOutreachAngle || '') + '</div>';
+    })()}
+    ${r.alternativeContactsAtCompany && r.alternativeContactsAtCompany.length ? '<div style="margin-top:10px;padding:10px 12px;background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:var(--r-md);font-size:13px;color:var(--ink-2)"><strong style="color:var(--amber)">\u21aa Route to instead:</strong> ' + r.alternativeContactsAtCompany.map(escapeHtml).join(' / ') + '<div style="font-size:11.5px;color:var(--ink-4);margin-top:4px">Company is a strong target — pursue with one of these roles rather than the captured exec.</div></div>' : (r.bestContactRole && d.roleDescription && r.bestContactRole.toLowerCase().trim() !== d.roleDescription.toLowerCase().trim() ? '<div style="margin-top:6px;font-size:12px;color:var(--amber)">\u2192 Tool also suggests routing in parallel to: <strong>' + escapeHtml(r.bestContactRole) + '</strong></div>' : '')}
+
+    <h3>Company snapshot</h3>
+    <div class="kv">
+      <div class="k">Industry</div><div class="v">${escapeHtml(r.industry || '\u2014')}${r.subIndustry ? ' · <span style="color:var(--ink-4)">' + escapeHtml(r.subIndustry) + '</span>' : ''}</div>
+      <div class="k">HQ</div><div class="v">${escapeHtml(r.hqCity || '')}, ${escapeHtml(r.hqCountry || '')}${r.isHqBenelux ? ' <span class="flag-eu" style="margin-left:6px">Benelux HQ</span>' : ''}</div>
+      <div class="k">Employees</div><div class="v">${escapeHtml(r.employees || '\u2014')}</div>
+      <div class="k">Revenue</div><div class="v">${escapeHtml(r.revenue || '\u2014')}</div>
+      <div class="k">Listing</div><div class="v">${escapeHtml(r.listingStatus || '\u2014')}</div>
+      <div class="k">Parent</div><div class="v">${escapeHtml(r.parentCompany || '\u2014')}</div>
+    </div>
+
+    <h3>Benelux presence</h3>
+    ${offices ? '<ul class="bullets">' + offices + '</ul>' : '<div style="color:var(--ink-mute);font-size:13px">No Benelux offices found in web search.</div>'}
+
+    <h3>Recent triggers</h3>
+    ${triggers ? '<ul class="bullets">' + triggers + '</ul>' : '<div style="color:var(--ink-mute);font-size:13px">No recent material events found.</div>'}
+
+    <h3>Compliance & vendor landscape</h3>
+    <div class="kv">
+      <div class="k">Drivers</div><div class="v">${(r.complianceDrivers || []).map(escapeHtml).join(', ') || '\u2014'}</div>
+      <div class="k">SIEM</div><div class="v">${escapeHtml((r.vendorIncumbency || {}).siem || '\u2014')}</div>
+      <div class="k">IAM</div><div class="v">${escapeHtml((r.vendorIncumbency || {}).iam || '\u2014')}</div>
+      <div class="k">PAM</div><div class="v">${escapeHtml((r.vendorIncumbency || {}).pam || '\u2014')}</div>
+      <div class="k">EDR</div><div class="v">${escapeHtml((r.vendorIncumbency || {}).edr || '\u2014')}</div>
+      <div class="k">Cloud</div><div class="v">${escapeHtml((r.vendorIncumbency || {}).cloud || '\u2014')}</div>
+      <div class="k">Read</div><div class="v">${escapeHtml(r.techStackSignals || '\u2014')}</div>
+    </div>
+
+    <h3>Sources (${sources.length})</h3>
+    ${sources.length ? '<ul class="bullets" style="font-size:11.5px">' + sources.map(s => '<li><a class="src-link" href="' + escapeAttr(s) + '" target="_blank">' + escapeHtml(s) + '</a></li>').join('') + '</ul>' : '<div style="color:var(--ink-mute);font-size:13px">No sources recorded.</div>'}
+  `;
+  document.getElementById('drawer-back').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('drawer-back').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPORT — interactive standalone HTML snapshot
+   Same filters + drawer as the live tool, but data-only. No API key,
+   no run logic, no persistence. Pure read-only browser of results.
+═══════════════════════════════════════════════════════════════ */
+function exportInteractiveHTML() {
+  const done = state.domains.filter(d => d.status === 'done' && d.result);
+  if (!done.length) { toast('No completed rows to export', 'error'); return; }
+
+  // Slim the data: drop the bulky `raw` payload (passthrough columns) — the snapshot
+  // is a read-only browser; users who want full passthrough should use Excel export.
+  const dataSlim = state.domains
+    .filter(d => d.status === 'done' && d.result)
+    .map(d => ({
+      id: d.id,
+      domain: d.domain,
+      executiveName: d.executiveName || '',
+      roleTitle: d.roleTitle || '',
+      roleDescription: d.roleDescription || '',
+      interestDescription: d.interestDescription || '',
+      domainOccurrences: d.domainOccurrences || 1,
+      status: d.status,
+      result: d.result,
+    }));
+
+  // Verdict distribution for the header
+  const counts = { GO: 0, MAYBE: 0, SKIP: 0 };
+  done.forEach(d => counts[d.result.verdict] = (counts[d.result.verdict] || 0) + 1);
+
+  // Pull the live tool's CSS verbatim so the snapshot looks identical
+  const styleEl = document.querySelector('style');
+  const cssText = styleEl ? styleEl.textContent : '';
+
+  // Pull renderer + filter functions verbatim — keeps the snapshot in sync with the live tool
+  const fnSources = [
+    escapeHtml.toString(),
+    escapeAttr.toString(),
+    renderResultRow.toString(),
+    renderResults.toString(),
+    openDrawer.toString(),
+    closeDrawer.toString(),
+    onSearchChange.toString(),
+    onFitFilterChange.toString(),
+    toggleGroupByDomain.toString(),
+    toggleManualReview.toString(),
+    resetFilters.toString(),
+    filterResults.toString(),
+  ].join('\n\n');
+
+  // Filter bar + verdict pills HTML (mirrors the live tool's layout)
+  const filterBarHtml = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:14px">
+      <button class="btn btn-primary btn-sm" onclick="filterResults('all')" id="f-all">All</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterResults('HIGH')" id="f-high">HIGH</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterResults('MEDIUM')" id="f-medium">MEDIUM</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterResults('LOW')" id="f-low">LOW</button>
+      <button class="btn btn-gold btn-sm" onclick="reExportExcel()">↗ Export Excel</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md)">
+      <input type="search" id="search-input" placeholder="🔍 Search domain, company, or exec name…"
+        style="flex:1 1 260px;min-width:220px;padding:8px 12px;font-size:13px;font-family:var(--sans);background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md);outline:none"
+        oninput="onSearchChange(this.value)">
+      <select id="filter-company-fit" onchange="onFitFilterChange()" style="padding:7px 10px;font-size:12.5px;font-family:var(--sans);border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface);color:var(--ink-2);cursor:pointer">
+        <option value="all">Company fit: any</option>
+        <option value="strong">Company: STRONG</option>
+        <option value="qualified">Company: QUALIFIED</option>
+        <option value="weak">Company: WEAK</option>
+        <option value="disqualified">Company: DISQUALIFIED</option>
+      </select>
+      <select id="filter-email-risk" onchange="onFitFilterChange()" style="padding:7px 10px;font-size:12.5px;font-family:var(--sans);border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface);color:var(--ink-2);cursor:pointer">
+        <option value="all">Email risk: any</option>
+        <option value="low">Email: LOW risk</option>
+        <option value="medium">Email: MEDIUM risk</option>
+        <option value="high">Email: HIGH risk</option>
+        <option value="very-high">Email: VERY HIGH risk</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="toggleGroupByDomain()" id="btn-group" title="Cluster rows by company">▤ Group by domain</button>
+      <button class="btn btn-ghost btn-sm" onclick="toggleManualReview()" id="btn-manual-review" title="Show only rows the AI couldn't verify">🔍 Unverified only</button>
+      <button class="btn btn-ghost btn-sm" onclick="resetFilters()" style="font-size:11px">✕ Reset</button>
+      <span id="filter-result-count" style="margin-left:auto;font-size:11.5px;color:var(--ink-4)"></span>
+    </div>
+  `;
+
+  // Embedded data: stringify safely (block any <\/script close-sequence within the JSON)
+  const dataJson = JSON.stringify(dataSlim)
+    .replace(/<\/script/gi, '<\\/script')
+    .replace(/<!--/g, '<\\!--');
+
+  const stamp = new Date();
+  const stampDate = stamp.toISOString().slice(0, 10);
+  const stampHuman = stamp.toLocaleDateString() + ' ' + stamp.toLocaleTimeString();
+  const fileName = (state.fileName || 'aurora_outbound').replace(/\.(xlsx?|csv)$/i, '');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurora Cold-Email Prospector — ${escapeHtml(fileName)} — ${stampDate}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>
+<style>${cssText}</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text">
+        <div class="t1">Aurora Cold-Email Prospector Results</div>
+        <div class="t2">${escapeHtml(fileName)} · ${escapeHtml(stampDate)}</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="api-pill" style="background:var(--green-bg);border-color:var(--green-bd);color:var(--green);cursor:default;font-weight:600">
+        ${done.length} rows · ${counts.GO || 0} GO · ${counts.MAYBE || 0} MAYBE · ${counts.SKIP || 0} SKIP
+      </span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>Aurora Cold-Email Prospector — ${escapeHtml(fileName)}</h1>
+    <p class="lede">Read-only snapshot generated ${escapeHtml(stampHuman)}. Search, filter, group, and click any row for full enrichment detail — exactly like the live tool, no API key required.</p>
+    <div class="mission">
+      <div class="mission-item"><div class="label">Total rows</div><div class="value">${done.length}</div></div>
+      <div class="mission-item"><div class="label">GO</div><div class="value" style="color:var(--green)">${counts.GO || 0}</div></div>
+      <div class="mission-item"><div class="label">MAYBE</div><div class="value" style="color:var(--amber)">${counts.MAYBE || 0}</div></div>
+      <div class="mission-item"><div class="label">SKIP</div><div class="value" style="color:var(--ink-4)">${counts.SKIP || 0}</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-num">Snapshot</div>
+        <h2>Results &amp; filters</h2>
+        <div class="sub">Click any row to see the full enrichment, scoring breakdown, sources, and recommended outreach angle.</div>
+      </div>
+    </div>
+    ${filterBarHtml}
+    <div style="overflow-x:auto;border:1px solid var(--hairline);border-radius:var(--r-md)">
+      <table class="tbl" id="results-table">
+        <thead>
+          <tr>
+            <th style="width:30px">#</th>
+            <th style="width:170px">Exec · Role · Domain</th>
+            <th style="width:170px">Company</th>
+            <th style="width:90px">Benelux</th>
+            <th style="width:75px">Match</th>
+            <th style="width:65px">WT/OS/PF</th>
+            <th style="width:55px">Score</th>
+            <th style="width:70px">Verdict</th>
+            <th>Opinion · disclaimer</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div class="drawer-back" id="drawer-back" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div id="drawer-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Embedded data — frozen snapshot at export time
+const DATA = ${dataJson};
+
+const state = {
+  domains: DATA,
+  currentFilter: 'all',
+  searchQuery: '',
+  filterCompanyFit: 'all',
+  filterEmailRisk: 'all',
+  filterManualReview: false,
+  groupByDomain: false,
+};
+
+// Minimal toast stub (in case any renderer calls it)
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast ' + (type || '') + ' show';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// Lightweight Excel re-exporter — works if SheetJS loaded from CDN
+function reExportExcel() {
+  if (typeof XLSX === 'undefined') { toast('SheetJS not loaded — disconnect from network?', 'error'); return; }
+  const rows = state.domains.map(d => {
+    const r = d.result || {};
+    const matched = (r.matchedProducts || []).map(p => (p.product || '') + ' (' + (p.fitStrength || '') + ')').filter(Boolean).join(' · ');
+    return {
+      Domain: d.domain,
+      'Executive Name': d.executiveName || '',
+      'Role': d.roleTitle || '',
+      'Role Description': d.roleDescription || '',
+      'Interest Description': d.interestDescription || '',
+      Verdict: r.verdict || '',
+      'Company Fit': r.companyFitVerdict || '',
+      'Person Fit': r.personFitVerdict || '',
+      'Total Score': r.totalScore || '',
+      'Opinion': r.verdictOneLiner || '',
+      'Why': r.verdictReasoning || '',
+      'Disclaimer': r.disclaimer || '',
+      'Outreach angle': r.topOutreachAngle || '',
+      'Lead with': r.primaryProductPitch || '',
+      'Route to instead': (r.alternativeContactsAtCompany || []).join(' / '),
+      'Matched products': matched,
+      'Worth-time (/40)': r.worthTimeScore || '',
+      'On-site likelihood (/40)': r.onsiteLikelihoodScore || '',
+      'Product fit (/20)': r.productFitScore || '',
+      'Company': r.companyLegalName || '',
+      'Industry': r.industry || '',
+      'HQ': (r.hqCity || '') + (r.hqCountry ? ', ' + r.hqCountry : ''),
+      'Employees': r.employees || '',
+      'Revenue': r.revenue || '',
+      'Sources': (r.sourcesUsed || []).slice(0,6).join(' · '),
+    };
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Outbound priority');
+  XLSX.writeFile(wb, 'aurora_outbound_snapshot_${stampDate}.xlsx');
+  toast('Exported to Excel ✓', 'success');
+}
+
+// Renderer + filter functions (copied verbatim from the live tool)
+${fnSources}
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+renderResults();
+<\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'aurora_outbound_interactive_' + stampDate + '.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Exported interactive HTML (' + done.length + ' rows) ✓', 'success');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPORT — flat Excel with the SDR-facing columns
+═══════════════════════════════════════════════════════════════ */
+function exportExcel() {
+  const done = state.domains.filter(d => d.status === 'done' && d.result);
+  if (!done.length) { toast('No completed domains to export yet', 'error'); return; }
+
+  const sortedAll = [...state.domains].sort((a, b) => {
+    if (a.status !== 'done' && b.status === 'done') return 1;
+    if (b.status !== 'done' && a.status === 'done') return -1;
+    const sa = a.result ? (a.result.totalScore || 0) : -1;
+    const sb = b.result ? (b.result.totalScore || 0) : -1;
+    return sb - sa;
+  });
+
+  const rows = sortedAll.map(d => {
+    const r = d.result || {};
+    const matchedList = (r.matchedProducts || []).map(p => (p.product || '') + ' (' + (p.fitStrength || '') + ')').filter(Boolean).join(' · ');
+    const row = {
+      Domain: d.domain,
+      'Executive Name': d.executiveName || '',
+      'Role': d.roleTitle || '',
+      'Role Description': (d.roleDescription && d.roleDescription !== d.roleTitle) ? d.roleDescription : '',
+      'Interest Description (Aurora Live)': d.interestDescription || '',
+      'Domain Occurrences': d.domainOccurrences || 1,
+      Status: d.status,
+      Verdict: r.verdict || '',
+      'Company Fit': r.companyFitVerdict || '',
+      'Person Fit': r.personFitVerdict || '',
+      'Total Score (/100)': r.totalScore || '',
+      'Opinion (one-liner)': r.verdictOneLiner || (d.error || ''),
+      'Why (detailed)': r.verdictReasoning || '',
+      'Route to instead (if person off-topic)': (r.alternativeContactsAtCompany || []).join(' / '),
+      'Disclaimer': r.disclaimer || '',
+      'Top outreach angle': r.topOutreachAngle || '',
+      'Primary product to lead with': r.primaryProductPitch || '',
+      'Matched products': matchedList,
+      'Best contact role (suggested)': r.bestContactRole || '',
+      'Worth-time score (/40)': r.worthTimeScore || '',
+      'On-site likelihood (/40)': r.onsiteLikelihoodScore || '',
+      'Product fit score (/20)': r.productFitScore || '',
+      'Exec seniority tier': r.executiveSeniorityTier || '',
+      'Company': r.companyLegalName || '',
+      'Industry': r.industry || '',
+      'Sub-industry': r.subIndustry || '',
+      'HQ City': r.hqCity || '',
+      'HQ Country': r.hqCountry || '',
+      'HQ in Benelux?': r.isHqBenelux ? 'Yes' : 'No',
+      'Employees': r.employees || '',
+      'Revenue': r.revenue || '',
+      'Listing': r.listingStatus || '',
+      'Parent company': r.parentCompany || '',
+      'Benelux presence': r.beneluxPresenceStrength || '',
+      'Benelux offices': (r.beneluxOffices || []).map(o => (o.city || '') + ' (' + (o.type || '') + ')').join(' · '),
+      'Compliance drivers': (r.complianceDrivers || []).join(', '),
+      'Current SIEM': (r.vendorIncumbency || {}).siem || '',
+      'Current IAM': (r.vendorIncumbency || {}).iam || '',
+      'Current PAM': (r.vendorIncumbency || {}).pam || '',
+      'Current EDR': (r.vendorIncumbency || {}).edr || '',
+      'Cloud': (r.vendorIncumbency || {}).cloud || '',
+      'Recent triggers': (r.recentTriggers || []).map(t => (t.type || '') + ': ' + (t.summary || '')).join(' · '),
+      'Caps applied': (r.appliedVetoes || []).join(' · '),
+      'Confidence': r.confidence || '',
+      'Sources': (r.sourcesUsed || []).slice(0, 6).join(' · '),
+      'Error': d.error || '',
+    };
+    // Append any passthrough columns the user had in the original upload
+    state.passthroughColumns.forEach(col => { row['_input_' + col] = d.raw[col] || ''; });
+    return row;
+  });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  // Column widths
+  ws['!cols'] = Object.keys(rows[0]).map(k => {
+    if (k === 'Domain' || k === 'Company') return { wch: 28 };
+    if (k === 'Executive Name') return { wch: 22 };
+    if (k === 'Role Description') return { wch: 26 };
+    if (k.includes('Interest Description')) return { wch: 60 };
+    if (k.includes('Why') || k.includes('outreach angle') || k.includes('Opinion') || k === 'Disclaimer') return { wch: 65 };
+    if (k.includes('Matched products') || k.includes('triggers') || k.includes('offices') || k.includes('Sources')) return { wch: 45 };
+    return { wch: 18 };
+  });
+  // Freeze the header row
+  ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Outbound priority');
+
+  // Summary sheet
+  const verdictCounts = { GO: 0, MAYBE: 0, SKIP: 0 };
+  done.forEach(d => verdictCounts[d.result.verdict] = (verdictCounts[d.result.verdict] || 0) + 1);
+  const summary = [
+    { Metric: 'Total domains', Value: state.domains.length },
+    { Metric: 'Enriched', Value: done.length },
+    { Metric: 'Errors', Value: state.domains.filter(d => d.status === 'error').length },
+    { Metric: 'GO', Value: verdictCounts.GO || 0 },
+    { Metric: 'MAYBE', Value: verdictCounts.MAYBE || 0 },
+    { Metric: 'SKIP', Value: verdictCounts.SKIP || 0 },
+    { Metric: 'Generated at', Value: new Date().toISOString() },
+    { Metric: 'Region focus', Value: 'Benelux (BE / NL / LU)' },
+    { Metric: 'ICP', Value: 'Enterprise · 1,000+ employees · ManageEngine fit' },
+    { Metric: 'Scoring axes', Value: 'Worth-time (40) + On-site likelihood (40) + Product fit (20)' },
+    { Metric: 'Inputs used', Value: 'Domain + Exec name + Role + Interest description (Aurora Live)' },
+  ];
+  const wsSum = XLSX.utils.json_to_sheet(summary);
+  wsSum['!cols'] = [{ wch: 24 }, { wch: 40 }];
+  XLSX.utils.book_append_sheet(wb, wsSum, 'Summary');
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `aurora_outbound_priority_${stamp}.xlsx`);
+  toast('Exported ' + rows.length + ' rows ✓', 'success');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════════════════════════ */
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function escapeAttr(s) { return escapeHtml(s); }
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast ' + (type || '') + ' show';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════ */
+renderApiPill();
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeDrawer(); closeApiModal(); }
+});
+
+// Restore previous session if anything was saved
+(function restorePreviousSession() {
+  const restored = loadSavedState();
+  if (!restored) return;
+  // Re-render UI from the restored state
+  document.getElementById('dz-text').textContent = state.fileName || 'previous session';
+  const doneCount = state.domains.filter(d => d.status === 'done').length;
+  const pendingCount = state.domains.filter(d => d.status === 'pending').length;
+  const errorCount = state.domains.filter(d => d.status === 'error').length;
+  document.getElementById('dz-sub').textContent = state.domains.length + ' rows · ' + doneCount + ' done · ' + pendingCount + ' pending · ' + errorCount + ' error';
+  // Show the run + results cards
+  document.getElementById('run-card').style.display = '';
+  document.getElementById('results-card').style.display = '';
+  // Render the parsed summary banner — pass total = current row count
+  renderParsedSummary(state.fileName || 'restored session', state.domains.length);
+  // Override the parsed-summary banner with a restore notice instead
+  const ps = document.getElementById('parsed-summary');
+  const ageText = restored.savedAt ? formatRelativeTime(restored.savedAt) : '';
+  const banner = '<div style="padding:14px 16px;background:var(--blue-bg);border:1.5px solid var(--blue-bd);border-radius:var(--r-md);font-size:13px;color:var(--ink-2);margin-bottom:10px">' +
+    '<div style="font-weight:700;color:var(--blue);font-size:13.5px">↻ Restored previous session</div>' +
+    '<div style="margin-top:6px;line-height:1.55">' + restored.count + ' rows from <strong>' + escapeHtml(restored.fileName || 'a previous upload') + '</strong>' + (ageText ? ' (saved ' + ageText + ')' : '') + '. ' +
+    doneCount + ' already enriched, ' + (pendingCount + errorCount) + ' still to process. ' +
+    'Click <strong>Run enrichment</strong> to continue, or <a href="javascript:void(0)" onclick="clearSavedState()" style="color:var(--red);font-weight:600">clear and start fresh</a>.</div>' +
+    '</div>';
+  ps.innerHTML = banner + ps.innerHTML;
+  ps.style.display = '';
+  renderQueue();
+  renderResults();
+  updatePersistenceIndicator();
+  updateRunEstimate();
+  // Re-render the baseline dashboard if we restored a saved baseline
+  if (state.baseline) {
+    const dz = document.getElementById('train-dz-text');
+    if (dz) dz.textContent = (state.training && state.training.fileName) || 'restored training';
+    const dzs = document.getElementById('train-dz-sub');
+    if (dzs) dzs.textContent = state.baseline.totalLeads + ' rows · ' + state.baseline.totalPurchases + ' purchased (' + (state.baseline.overallConvRate * 100).toFixed(2) + '% conversion)';
+    if (typeof renderTrainingSummary === 'function') renderTrainingSummary();
+  }
+})();
+
+// Also render baseline on fresh page-load (where there's no in-flight session)
+if (state.baseline) {
+  setTimeout(() => {
+    if (typeof renderTrainingSummary === 'function') renderTrainingSummary();
+  }, 50);
+}
+
+// Refresh the persistence indicator every 30s so the "x min ago" stays current
+setInterval(updatePersistenceIndicator, 30000);
+// Try to save on page hide / unload as a final safety net
+window.addEventListener('beforeunload', () => {
+  if (state.domains.length && saveStateTimer) {
+    clearTimeout(saveStateTimer);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: 1,
+        savedAt: Date.now(),
+        fileName: state.fileName || '',
+        domains: state.domains,
+        passthroughColumns: state.passthroughColumns,
+        columnMap: state.columnMap || {},
+      }));
+    } catch (e) {}
+  }
+});
+</script>
+
+</body>
+</html>
